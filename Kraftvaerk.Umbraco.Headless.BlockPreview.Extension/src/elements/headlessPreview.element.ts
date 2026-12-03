@@ -3,7 +3,7 @@ import { TOGGLE_PREVIEW_EVENT } from "./block-action-toggle-preview.js";
 import { UmbBlockEditorCustomViewConfiguration, UmbBlockEditorCustomViewElement } from "@umbraco-cms/backoffice/block-custom-view";
 import { UmbBlockTypeBaseModel } from "@umbraco-cms/backoffice/block-type";
 import { UmbEntityUnique } from "@umbraco-cms/backoffice/entity";
-import { UmbUfmVirtualRenderController } from "@umbraco-cms/backoffice/ufm";
+import "@umbraco-cms/backoffice/ufm";
 import { UmbLitElement } from "@umbraco-cms/backoffice/lit-element";
 import { UMB_VARIANT_WORKSPACE_CONTEXT } from "@umbraco-cms/backoffice/workspace";
 import { css, html } from "lit";
@@ -44,6 +44,7 @@ export class HeadlessPreviewElement extends UmbLitElement implements UmbBlockEdi
   @property({ attribute: false }) settings?: UmbBlockDataType;
   @property({ attribute: false }) blockType?: UmbBlockTypeBaseModel | undefined;
   @property({ attribute: false }) label?: string | undefined;
+  @property({ attribute: false }) index?: number | undefined;
   @property({ attribute: false }) icon?: string | undefined;
   @property({ attribute: false }) config?: UmbBlockEditorCustomViewConfiguration | undefined;
   @property({ attribute: false }) contentKey?: string | undefined;
@@ -70,7 +71,6 @@ export class HeadlessPreviewElement extends UmbLitElement implements UmbBlockEdi
   #authContext?: typeof UMB_AUTH_CONTEXT.TYPE;
   #authReady: Promise<void>;
   #resolveAuthReady!: () => void;
-  #ufmLabelRenderer: UmbUfmVirtualRenderController;
 
   /** Set once the first request has been issued; later edits go through the debounced path. */
   #hasRequested = false;
@@ -83,7 +83,6 @@ export class HeadlessPreviewElement extends UmbLitElement implements UmbBlockEdi
   constructor() {
     super();
     this.#authReady = new Promise<void>((resolve) => { this.#resolveAuthReady = resolve; });
-    this.#ufmLabelRenderer = new UmbUfmVirtualRenderController(this);
     this.init();
   }
 
@@ -263,29 +262,6 @@ export class HeadlessPreviewElement extends UmbLitElement implements UmbBlockEdi
     this.requestUpdate();
   }
 
-  /** Renders the block label the way Umbraco does (UFM), with a manual fallback while the renderer initialises. */
-  private resolveLabel(label: string | undefined): string {
-    if (!label) return 'error';
-
-    this.#ufmLabelRenderer.markdown = label;
-    this.#ufmLabelRenderer.value = this.content;
-    const rendered = this.#ufmLabelRenderer.toString();
-    if (rendered) return rendered;
-
-    if (!this.content) return label;
-    const contentObj = this.content as Record<string, unknown>;
-
-    return label.replace(/\{([^{}]+)\}/g, (_match, token) => {
-      const rawToken = String(token).trim();
-      const legacyMatch = rawToken.match(/^[=+!](.+)$/);
-      const umbValueMatch = rawToken.match(/^umbValue\s*:\s*(.+)$/i);
-
-      const alias = (umbValueMatch?.[1] ?? legacyMatch?.[1] ?? rawToken).trim();
-      const val = contentObj?.[alias];
-      return val !== undefined && val !== null && val !== '' ? String(val) : '';
-    });
-  }
-
   /** Icon values can carry extra classes ("icon-plugin color-green"); uui-icon only wants the name. */
   private resolveIconName(): string {
     const blockTypeIcon = (this.blockType as { icon?: string | undefined })?.icon;
@@ -295,9 +271,13 @@ export class HeadlessPreviewElement extends UmbLitElement implements UmbBlockEdi
   }
 
   private blockBeam(message?: string) {
+    // Render the label the way Umbraco's own block views do: UFM rendered in place, so markdown and
+    // ${ } expressions work, with the same value object ($settings and $index included).
+    const blockValue = { ...this.content, $settings: this.settings, $index: this.index };
     return html`
-    <uui-ref-node .name=${this.resolveLabel(this.label)} .detail=${message ?? ''} title=${message ?? ''} standalone="">
+    <uui-ref-node .detail=${message ?? ''} title=${message ?? ''} standalone="">
       <uui-icon slot="icon" .name=${this.resolveIconName()} style="--uui-icon-color:var(--uui-palette-maroon-flush);"></uui-icon>
+      <umb-ufm-render slot="name" inline .markdown=${this.label ?? ''} .value=${blockValue}></umb-ufm-render>
      </uui-ref-node>`;
   }
 
