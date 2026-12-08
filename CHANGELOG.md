@@ -31,6 +31,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   `global.json` (.NET 11 SDK). The assembly name and namespaces (`Kraftvaerk.Umbraco.Headless.BlockPreview.Backend`)
   are unchanged.
 - Building the package without Node: `-p:SkipExtensionBuild=true` (`-p:BuildExtension=false` still works).
+- The backoffice extension authenticates through `UmbAuthContext.getOpenApiConfiguration()` (cookie auth) instead of
+  `getLatestToken()`/`getServerUrl()`, which Umbraco 19 removed.
 
 ### Removed
 - The old `Umbraco/17.4.2` and `Umbraco/18.0.0-rc2` sample sites (their uSync content, views and preview state live
