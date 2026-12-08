@@ -3,7 +3,7 @@ import { TEST_BLOCK_ALIAS, TEST_DOCUMENT_KEY, documentEditUrl } from './helpers'
 
 /**
  * The headline feature: a block in the backoffice block editor shows HTML rendered by the customer's
- * frontend (example-preview-frontend), fetched through the package's preview endpoint.
+ * frontend (example-frontend), fetched through the package's preview endpoint.
  */
 const PREVIEW_ROUTE = /\/api\/v1\/Kraftvaerk\.Umbraco\.Headless\.Blockpreview\/?$/i;
 
@@ -23,7 +23,7 @@ test.describe('headless block preview', () => {
       const preview = page.locator(`${tag} umb-headless-preview`).first();
       await expect(preview).toBeAttached();
 
-      // Rendered by example-preview-frontend, trimmed by Selector "#__preview" and wrapped by Template.
+      // Rendered by example-frontend, trimmed by Selector "#__preview" and wrapped by Template.
       const rendered = preview.locator('.__block-preview');
       await expect(rendered).toContainText(`Content Type: ${TEST_BLOCK_ALIAS}`);
       await expect(rendered).toBeVisible();

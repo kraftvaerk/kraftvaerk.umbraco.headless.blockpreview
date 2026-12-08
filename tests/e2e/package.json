@@ -1,13 +1,13 @@
 {
-  "name": "kraftvaerk.umbraco.headless.blockpreview.e2e",
+  "name": "kraftvaerk-umbraco-package-e2e",
   "private": true,
-  "description": "Playwright backoffice tests for Kraftvaerk.Umbraco.Headless.BlockPreview. Run through ../../build.ps1 e2e.",
+  "description": "Playwright backoffice tests. Shared scaffolding (kraftvaerk-umbraco/shared); run through ../../build.ps1 e2e.",
   "scripts": {
     "test": "playwright test",
     "install-browser": "playwright install chromium"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.2",
-    "@types/node": "^22.2.0"
+    "@playwright/test": "1.65.2",
+    "@types/node": "^24.0.0"
   }
 }
