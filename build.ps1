@@ -66,7 +66,9 @@ function Write-Step([string] $text) { Write-Host ''; Write-Host "==> $text" -For
 
 function Invoke-Native {
     param([string] $What, [scriptblock] $Block)
-    & $Block
+    # Send tool output to the console, never down the pipeline: callers return objects (e.g. a Process) and stray
+    # npm/dotnet lines would turn those into arrays.
+    & $Block | Out-Host
     if ($LASTEXITCODE -ne 0) { throw "$What failed (exit code $LASTEXITCODE)." }
 }
 
@@ -142,7 +144,7 @@ function Start-Background {
         foreach ($k in $saved.Keys) { [Environment]::SetEnvironmentVariable($k, $saved[$k]) }
     }
     Write-Host "    started $LogName (pid $($p.Id)), log: $out"
-    return $p
+    return [System.Diagnostics.Process] $p
 }
 
 function Stop-Background([System.Diagnostics.Process] $p, [string] $name) {
@@ -311,11 +313,13 @@ function Build-Site([int] $v, [bool] $useLocalPackage) {
 function Start-Frontend([int] $v) {
     $s = $Sites["$v"]
     if (Test-PortListening $s.Frontend) { throw "Port $($s.Frontend) is already in use; stop whatever listens there (an earlier run?) and retry." }
-    if (-not (Test-Path (Join-Path $FrontendDir 'node_modules'))) { Install-NpmDependencies $FrontendDir }
+    if (-not (Test-Path (Join-Path $FrontendDir 'node_modules'))) { Install-NpmDependencies $FrontendDir | Out-Null }
     $node = (Get-Command node).Source
     $p = Start-Background -FilePath $node -Arguments @('server.js') -WorkingDirectory $FrontendDir `
         -Environment @{ PORT = "$($s.Frontend)" } -LogName "frontend-v$v"
-    Wait-HttpReady "http://localhost:$($s.Frontend)/" $p 30 (Join-Path $LogDir "frontend-v$v.log")
+    # Not ready = not returned to the caller, so stop it here or it is orphaned.
+    try { Wait-HttpReady "http://localhost:$($s.Frontend)/" $p 30 (Join-Path $LogDir "frontend-v$v.log") | Out-Null }
+    catch { Stop-Background $p "frontend-v$v"; throw }
     return $p
 }
 
@@ -332,8 +336,9 @@ function Start-Site([int] $v, [bool] $useLocalPackage) {
         ASPNETCORE_ENVIRONMENT = 'Development'
         ASPNETCORE_URLS        = "https://localhost:$($s.Https);http://localhost:$($s.Http)"
     }
-    # First boot = unattended install + uSync import; give it time.
-    Wait-HttpReady "http://localhost:$($s.Http)/umbraco" $p 300 (Join-Path $LogDir "site-v$v.log")
+    # First boot = unattended install + uSync import; give it time. Not ready = stop it here (see Start-Frontend).
+    try { Wait-HttpReady "http://localhost:$($s.Http)/umbraco" $p 300 (Join-Path $LogDir "site-v$v.log") | Out-Null }
+    catch { Stop-Background $p "site-v$v"; throw }
     return $p
 }
 
@@ -359,6 +364,7 @@ function Invoke-E2e([int[]] $versions, [bool] $useLocalPackage) {
     Assert-Npm
     Write-Step "e2e: Umbraco $($versions -join ', ') against $(if ($useLocalPackage) { 'the packed nupkg' } else { 'the project reference' })"
     Install-NpmDependencies $E2eDir
+    if (-not (Test-Path (Join-Path $FrontendDir 'node_modules'))) { Install-NpmDependencies $FrontendDir }
     Push-Location $E2eDir
     try { Invoke-Native 'playwright install chromium' { npx playwright install chromium } }
     finally { Pop-Location }
