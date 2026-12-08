@@ -2,40 +2,51 @@
 
 Live preview of your blocks, right inside the backoffice - powered by your frontend.
 
-⚡ **Requires Umbraco 17.5 or newer** (includes all 18.x releases)  
+[![NuGet](https://img.shields.io/nuget/vpre/Kraftvaerk.Umbraco.Headless.BlockPreview)](https://www.nuget.org/packages/Kraftvaerk.Umbraco.Headless.BlockPreview)
+[![Umbraco Marketplace](https://img.shields.io/badge/umbraco-marketplace-3544b1)](https://marketplace.umbraco.com/package/kraftvaerk.umbraco.headless.blockpreview)
+[![CI](https://github.com/kraftvaerk/kraftvaerk.umbraco.headless.blockpreview/actions/workflows/ci.yml/badge.svg)](https://github.com/kraftvaerk/kraftvaerk.umbraco.headless.blockpreview/actions/workflows/ci.yml)
+
+Headless.BlockPreview lets content editors preview individual blocks **inline** while editing, using real HTML from
+your headless frontend. This is not Umbraco's page preview — it's a live preview of each block right inside the
+editing UI.
+
 🧩 **Supports Block List, Block Grid, and blocks inside RTE**  
 🧠 **Headless and frontend-agnostic** — bring your own HTML  
 🧱 **Or not headless at all** — set `UseMVC: true` and blocks render through your own Razor partial views, no frontend needed  
 🌍 **Multi-site and culture-aware** — override settings per domain or language  
 💾 **Persists preview state to `blockPreview/state.json`** — commit and deploy like any other config
 
-## What it does
+## Compatibility
 
-Headless.BlockPreview lets content editors preview individual blocks **inline** while editing, using real HTML from your headless frontend.
+| Umbraco      | .NET    | Package version | Status |
+|--------------|---------|-----------------|--------|
+| 19 (RC)      | .NET 11 | 1.6.0-rc.1+     | ✔ (tested on 19.0.0-rc4) |
+| 18           | .NET 10 | 1.4.1+          | ✔ (tested on 18.3.3) |
+| 17 (LTS)     | .NET 10 | 1.4.1+ (needs 17.5.0 or newer) | ✔ (tested on 17.8.3) |
+| 16 and older | -       | 1.3.x and older | ✘ |
 
-This is not Umbraco's page preview — it's a live preview of each block right inside the editing UI.
+One package covers all three: the `net10.0` build depends on `Umbraco.Cms [17.5.0, 19.0.0)`, the `net11.0` build on
+`Umbraco.Cms [19.0.0-rc4, 20.0.0)`. The `-rc` suffix is only there because Umbraco 19 itself is still a release
+candidate.
 
-When enabled:
-- Editing a block (in a Block List, Block Grid, or RTE) triggers a `POST` to your frontend.
-- The request contains a model with `Content` and `Settings` (as `IApiElement`), just like the Delivery API.
-- Your frontend returns rendered HTML for that block.
-- That HTML is injected directly into the backoffice UI.
-
-How you render that HTML is entirely up to you — use Vue, React, Razor, or `document.write`.  
-✨ *It's your problem*
-
-## Quickstart
-
-### 1. Install the NuGet package
+## Installation
 
 ```bash
-dotnet add package Kraftvaerk.Umbraco.Headless.BlockPreview
+dotnet add package Kraftvaerk.Umbraco.Headless.BlockPreview --prerelease
 ```
 
-After the first startup, the package registers an appsettings schema, so you'll get IntelliSense support for its config.
+(Drop `--prerelease` once a stable 1.6.0 is out, or to stay on 1.5.x for Umbraco 17/18.)
 
+Nothing to register in `Program.cs` — everything is wired up by a composer. After the first build the package registers
+an appsettings schema, so you get IntelliSense for its config.
 
-### 2. Configure appsettings.json
+> Upgrading from 1.5 or earlier: the backoffice extension is now served as a static web asset. The copy older versions
+> put in `wwwroot/App_Plugins/Kraftvaerk.Umbraco.Headless.BlockPreview.extension/` is deleted automatically on the next
+> build; if you committed that folder, delete it from source control too.
+
+## Quick start
+
+### 1. Configure appsettings.json
 
 ```json
 "HeadlessBlockPreview": {
@@ -49,104 +60,49 @@ After the first startup, the package registers an appsettings schema, so you'll 
 }
 ```
 
-### Configuration explained
+### 2. Enable preview for a block
 
-- **Host**:  
-  The base URL of your frontend app. This is where preview requests will be sent.
+Open the block in the Block List / Block Grid data type configuration, go to the **Block Preview** tab and switch it on
+(for List, Grid, RTE and nested use). The choice is saved to `blockpreview/state.json` — see
+[Persistent settings](#persistent-settings).
 
-- **Api**:  
-  The relative path that the preview POST request is sent to — combined with `Host`.
+### 3. Point it at a frontend
 
-- **ApiKey**:  
-  A shared secret included in the request header `kuhb-header`. Optional, but useful for securing your preview endpoint.
+When enabled:
+- Editing a block (in a Block List, Block Grid, or RTE) triggers a `POST` to your frontend.
+- The request contains a model with `Content` and `Settings` (as `IApiElement`), just like the Delivery API.
+- Your frontend returns rendered HTML for that block.
+- That HTML is injected directly into the backoffice UI.
 
-- **Selector**:  
-  A CSS selector used to extract a portion of the returned HTML. For example, if your frontend returns a full HTML document, you can use `"#app"` or `"#__preview"` to isolate just the part you want shown in the backoffice.
+How you render that HTML is entirely up to you — use Vue, React, Razor, or `document.write`.  
+✨ *It's your problem*
 
-- **Template**:  
-  An HTML string that wraps the returned preview HTML. The placeholder `{{html}}` will be replaced with the content extracted by `Selector`. This is your chance to include custom stylesheets, fonts, or any other dependencies your preview needs.
-
-- **EnableOutputCaching**:  
-  When set to `true`, preview responses are cached in memory based on the block content. Identical requests within 24 hours return cached HTML instantly, avoiding repeated calls to your frontend. This can significantly improve performance for frequently edited blocks, but may increase RAM usage.
-
-- **TimeoutSeconds** (default `30`):  
-  How long to wait for your frontend before the preview fails with a clear timeout message.
-
-- **MaxConcurrentPreviews** (default `6`):  
-  How many preview requests a backoffice tab keeps in flight at once. A page with 40 blocks no longer fires 40 simultaneous renders; the rest wait in a queue, and a block that is edited again while waiting is skipped.
-
-- **Debug**:  
-  When set to `true`, every preview request and response is logged as a warning using Umbraco's logging — useful for troubleshooting. Failures are **always** logged (with page, culture, content type, target, elapsed time and a correlation id that is also shown to the editor), regardless of this flag.
-
-- **UseMVC**, **BlockGridViewsPath**, **BlockListViewsPath**, **RichTextViewsPath**, **DisableLinks**, **Stylesheets**:  
-  See [Razor / MVC mode](#razor--mvc-mode) below.
-
-### Razor / MVC mode
-
-Not headless? You don't need a frontend at all. Set `UseMVC` to `true` and the package renders each block **in-process** through the same partial views your site already uses:
-
-```json
-"HeadlessBlockPreview": {
-  "UseMVC": true,
-  "Stylesheets": [ "/css/site.css" ],
-  "Template": "<link rel=\"stylesheet\" href=\"/api/v1/Kraftvaerk.Umbraco.Headless.Blockpreview/css\" /><div class=\"__block-preview\">{{html}}</div>",
-  "Debug": false
-}
-```
-
-`Host`, `Api` and `ApiKey` are ignored in this mode.
-
-How a block is rendered:
-
-- The block data from the editor is turned into an `IPublishedElement`, run through `IPublishedModelFactory` (so you get your ModelsBuilder models), and wrapped in the block item type that matches the editor it lives in: `BlockGridItem<T>`, `BlockListItem<T>` or `RichTextBlockItem<T>` (with `<TContent, TSettings>` when the block has settings).
-- The partial view is looked up by content type alias in the folder for that editor. Defaults follow Umbraco's own convention and can be changed:
-
-  | Setting | Default |
-  |---|---|
-  | `BlockGridViewsPath` | `~/Views/Partials/blockgrid/Components` |
-  | `BlockListViewsPath` | `~/Views/Partials/blocklist/Components` |
-  | `RichTextViewsPath` | `~/Views/Partials/richtext/Components` |
-
-- The view renders as if it were part of the page being edited: `Umbraco.AssignedContentItem` and `UmbracoContext.PublishedRequest` point at that page (draft version), and the variation context is set to the culture being edited. For Block Grid, `Model.ColumnSpan` / `Model.RowSpan` reflect the editor layout.
-- `ViewBag.BlockPreview` is `true`, `ViewBag.AssignedId` holds the page key, `ViewBag.BlockPreviewEditor` is `"grid"`, `"list"` or `"richtext"`, and `ViewBag.BlockPreviewCulture` the culture. Use these when a view needs to behave differently in the backoffice (skip a heavy API call, show a placeholder for a spacer, ...).
-- With `DisableLinks` (default `true`), every `href` on an `<a>`/`<area>` in the output is neutralised so a click inside the preview never navigates the backoffice away.
-- If no view is found or the view throws, the editor sees the reason under the block (and the log has the details).
-
-**Stylesheets.** The backoffice renders previews inside a shadow DOM, where `:root` custom properties and `html`/`body` rules from your site CSS don't apply. List your stylesheets (relative to `wwwroot`) in `Stylesheets`, and reference `/api/v1/Kraftvaerk.Umbraco.Headless.Blockpreview/css` from the `Template`: the package serves them with `:root` variables inlined and `html`, `body` and `:root` selectors rewritten to `.__block-preview`. The result is cached and refreshed when a file changes. Only `.css` files inside `wwwroot` are served.
-
-`Selector`, `Template`, `EnableOutputCaching`, `Debug` and `IBlockPreviewSettings` work exactly as in headless mode.
-
-### 3. Run the bundled example preview server (recommended)
-
-This repository includes a minimal Node-based preview target in `example-preview-frontend`.
-
-Run it with:
+This repository includes a minimal Node-based preview target in `example-preview-frontend`:
 
 ```bash
 cd example-preview-frontend
 npm install
-npm start
+npm start          # listens on http://localhost:3001 (PORT=... to change), exposes POST /__blockpreview
 ```
 
-It listens on `http://localhost:3001` and exposes `POST /__blockpreview`.
-
-The sample Umbraco project in `Umbraco/Umbraco-17.2.0` is preconfigured to use this target.
-
-### 4. (Optional) Implement your own frontend preview endpoint
+The dev sites in `sites/` are preconfigured to use it (see [Development](#development)).
 
 The package sends a `POST` request with the following payload:
 
 ```csharp
 public class BlockPreviewBackendModel
 {
-    public IApiElement? Content { get; set; }
+    public required IApiElement Content { get; set; }
     public IApiElement? Settings { get; set; }
+    public Dictionary<string, object?> RawContent { get; set; }
+    public Dictionary<string, object?> RawSettings { get; set; }
+    public Guid Key { get; set; }        // the document being edited (Guid.Empty when unknown)
+    public string? Culture { get; set; } // the culture being edited
 }
 ```
 
 If your frontend uses Umbraco's Content Delivery API types, this should feel familiar — and easy to work with.
-
-If you prefer your own target app, here's a minimal Express server that echoes the request body as HTML:
+A minimal Express server that echoes the request body as HTML:
 
 ```js
 const express = require('express');
@@ -162,26 +118,87 @@ app.listen(3001, () => {
 });
 ```
 
-This just dumps the raw request. For actual previews, you'll want to render real components using your frontend framework of choice.
+This just dumps the raw request. For actual previews, you'll want to render real components using your frontend
+framework of choice.
 
-## Persistent settings
+## Configuration
 
-BlockPreview adds an extra tab to the editing workspace for blocks in the Block List and Block Grid editors, allowing you to toggle preview mode for each block.
+All settings live in the `HeadlessBlockPreview` section
+([schema](src/Kraftvaerk.Umbraco.Headless.BlockPreview/appsettings-schema.headlessBlockPreview.json)).
 
-Whenever you enable preview for a block (in a Block List, Block Grid, or RTE), that preference is saved to a local file:
+| Key | Default | |
+|-----|---------|---|
+| `Host` | `""` | Base URL of your frontend app. This is where preview requests are sent. |
+| `Api` | `""` | Relative path the preview POST is sent to — combined with `Host`. |
+| `ApiKey` | `""` | Shared secret sent in the `kuhb-header` request header. Optional, but useful for securing your preview endpoint. |
+| `Selector` | `""` | CSS selector used to extract part of the returned HTML, e.g. `"#app"` or `"#__preview"` when your frontend returns a full document. |
+| `Template` | `""` | HTML wrapping the preview. `{{html}}` is replaced with the content extracted by `Selector`. Your chance to include stylesheets, fonts and other dependencies. |
+| `EnableOutputCaching` | `false` | Cache preview responses in memory by block content. Identical requests within 24 hours return cached HTML instantly, at the cost of RAM. |
+| `TimeoutSeconds` | `30` | How long to wait for your frontend before the preview fails with a clear timeout message. |
+| `MaxConcurrentPreviews` | `6` | How many preview requests a backoffice tab keeps in flight at once. A page with 40 blocks no longer fires 40 simultaneous renders; the rest wait in a queue, and a block that is edited again while waiting is skipped. |
+| `Debug` | `false` | Log every preview request and response as a warning. Failures are **always** logged (with page, culture, content type, target, elapsed time and a correlation id that is also shown to the editor), regardless of this flag. |
+| `UseMVC` | `false` | Render blocks in-process through Razor partial views instead of a frontend. See [Razor / MVC mode](#razor--mvc-mode). |
+| `BlockGridViewsPath` | `~/Views/Partials/blockgrid/Components` | MVC mode: Block Grid component views. |
+| `BlockListViewsPath` | `~/Views/Partials/blocklist/Components` | MVC mode: Block List component views. |
+| `RichTextViewsPath` | `~/Views/Partials/richtext/Components` | MVC mode: RTE block component views. |
+| `DisableLinks` | `true` | MVC mode: neutralise `href`s so a click inside the preview never navigates the backoffice away. |
+| `Stylesheets` | `[]` | Stylesheets (relative to `wwwroot`) served through `/api/v1/Kraftvaerk.Umbraco.Headless.Blockpreview/css`, rewritten for the backoffice shadow DOM. |
 
-**blockPreview/state.json**
+### Razor / MVC mode
 
-This file contains the list of blocks that should use preview mode and their configuration. You can commit this file to your Git repository to ensure consistent behavior across environments.
+Not headless? You don't need a frontend at all. Set `UseMVC` to `true` and the package renders each block
+**in-process** through the same partial views your site already uses:
 
-## Font loading
+```json
+"HeadlessBlockPreview": {
+  "UseMVC": true,
+  "Stylesheets": [ "/css/site.css" ],
+  "Template": "<link rel=\"stylesheet\" href=\"/api/v1/Kraftvaerk.Umbraco.Headless.Blockpreview/css\" /><div class=\"__block-preview\">{{html}}</div>",
+  "Debug": false
+}
+```
 
-If your previewed blocks rely on custom fonts, you might notice that fonts don't load correctly in the backoffice preview, even if you have injected your css in the template.
-This is because the backoffice runs your preview inside a deeply nested web-component and fonts don't load correctly in that context.
+`Host`, `Api` and `ApiKey` are ignored in this mode.
 
-This plugin will attempt to load the file /wwwroot/App_Plugins/global/global.css and inject it into the backoffice
+How a block is rendered:
 
-Example:
+- The block data from the editor is turned into an `IPublishedElement`, run through `IPublishedModelFactory` (so you
+  get your ModelsBuilder models), and wrapped in the block item type that matches the editor it lives in:
+  `BlockGridItem<T>`, `BlockListItem<T>` or `RichTextBlockItem<T>` (with `<TContent, TSettings>` when the block has
+  settings).
+- The partial view is looked up by content type alias in the folder for that editor (`BlockGridViewsPath`,
+  `BlockListViewsPath`, `RichTextViewsPath`; defaults follow Umbraco's own convention).
+- The view renders as if it were part of the page being edited: `Umbraco.AssignedContentItem` and
+  `UmbracoContext.PublishedRequest` point at that page (draft version), and the variation context is set to the
+  culture being edited. For Block Grid, `Model.ColumnSpan` / `Model.RowSpan` reflect the editor layout.
+- `ViewBag.BlockPreview` is `true`, `ViewBag.AssignedId` holds the page key, `ViewBag.BlockPreviewEditor` is
+  `"grid"`, `"list"` or `"richtext"`, and `ViewBag.BlockPreviewCulture` the culture. Use these when a view needs to
+  behave differently in the backoffice (skip a heavy API call, show a placeholder for a spacer, ...).
+- With `DisableLinks` (default `true`), every `href` on an `<a>`/`<area>` in the output is neutralised.
+- If no view is found or the view throws, the editor sees the reason under the block (and the log has the details).
+
+**Stylesheets.** The backoffice renders previews inside a shadow DOM, where `:root` custom properties and
+`html`/`body` rules from your site CSS don't apply. List your stylesheets (relative to `wwwroot`) in `Stylesheets`, and
+reference `/api/v1/Kraftvaerk.Umbraco.Headless.Blockpreview/css` from the `Template`: the package serves them with
+`:root` variables inlined and `html`, `body` and `:root` selectors rewritten to `.__block-preview`. The result is cached
+and refreshed when a file changes. Only `.css` files inside `wwwroot` are served.
+
+`Selector`, `Template`, `EnableOutputCaching`, `Debug` and `IBlockPreviewSettings` work exactly as in headless mode.
+
+### Persistent settings
+
+BlockPreview adds an extra tab to the editing workspace for blocks in the Block List and Block Grid editors, allowing
+you to toggle preview mode for each block. Whenever you enable preview for a block (in a Block List, Block Grid, or
+RTE), that preference is saved to **`blockPreview/state.json`** in the site's content root. Commit this file to keep
+behaviour consistent across environments.
+
+### Font loading
+
+If your previewed blocks rely on custom fonts, you might notice that fonts don't load correctly in the backoffice
+preview, even if you have injected your css in the template. The backoffice runs your preview inside a deeply nested
+web component, and fonts don't load in that context. The package therefore tries to load
+`/wwwroot/App_Plugins/global/global.css` and inject it into the backoffice:
+
 ```css
 /* Fira Sans - Local fonts */
 @font-face {
@@ -191,16 +208,15 @@ Example:
     font-display: swap;
     src: url('/assets/fonts/FiraSans-Light.ttf') format('truetype');
 }
-... more font-faces ...
 ```
 
-This would enable the fira sans font to be used in your block previews.
+## Extending
 
-## Advanced: Per-site behavior
+### Per-site behaviour
 
-If you're working with a multi-site or multi-lingual setup, you might want different preview behavior depending on the request context — for example, sending requests to different frontend apps, applying different stylesheets, or customizing the HTML template.
-
-To support this, you can implement your own `IBlockPreviewSettings`:
+For multi-site or multi-lingual setups you might want different preview behaviour depending on the request context —
+sending requests to different frontend apps, applying different stylesheets, or customizing the HTML template.
+Implement your own `IBlockPreviewSettings`:
 
 ```csharp
 public class BlockPreviewSettings : IBlockPreviewSettings
@@ -217,78 +233,94 @@ public class BlockPreviewSettings : IBlockPreviewSettings
         // Customize logic based on page ID, culture, or domain
         return _default;
     }
+
+    public string FinalHtmlManipulation(string html, Guid? pageId, string? culture, string? resolvedDomain) => html;
 }
 ```
 
-Register this implementation in DI like any other Umbraco service. This gives you full control over:
+Register it in DI like any other Umbraco service (after the package's composer). This gives you full control over:
 
-- 🔀 Host and API URL per site  
-  Example: site-a.com previews from `frontend-a.com`, while site-b.com uses `frontend-b.com`.
-
-- 🌐 Template injection per language  
-  Inject language-specific styles or markup depending on culture.
-
-- 🎨 Domain-specific styling  
-  Serve a different CSS file or template per domain.
-
-- 🛠️ Anything else you need  
-  If you can derive it from the page, culture, or domain — you can change it here.
-
-## For Developers
-
-The login for the sample Umbraco project (`Umbraco/Umbraco-17.2.0`) is admin@example.com / 1234567890
-
-I develop up against my own headless project found at [kasparboelkjeldsen/kjeldsen.dev](https://github.com/kasparboelkjeldsen/kjeldsen.dev) and the testblock I use in this project is also implemented there for testing purposes.
+- 🔀 Host and API URL per site — site-a.com previews from `frontend-a.com`, site-b.com from `frontend-b.com`.
+- 🌐 Template injection per language.
+- 🎨 Domain-specific styling.
+- 🛠️ Anything else you can derive from the page, culture, or domain.
 
 ## FAQ
 
-- **Which editors are supported?**  
-  Block List, Block Grid, and blocks used in the Rich Text Editor (RTE).  
-
-- **Does it work with nested blocks?**  
-  Yes — blocks inside blocks are supported.  
-
-- **How is the API key used?**  
-  A simple shared secret sent in the request header `kuhb-header`. You can check this in your frontend to control access.  
-
-- **Does it support split view and block level variance?**  
-  Yes
-
-- **Do I need to register anything in `Startup.cs` or `Program.cs`?**  
-  No. Everything is auto-registered.  
-
-- **Where are settings stored?**  
-  In `appsettings.json`, and preview-enabled blocks are persisted in `blockPreview/state.json` for version control.  
-
-- **Can I use this with Razor-based frontends?**  
-  Yes. Set `UseMVC: true` and your partial views render the previews — see [Razor / MVC mode](#razor--mvc-mode). Rick Butterfield's Razor-only package is another good option for traditional sites:  
+- **Which editors are supported?** Block List, Block Grid, and blocks used in the Rich Text Editor (RTE).
+- **Does it work with nested blocks?** Yes — blocks inside blocks are supported.
+- **How is the API key used?** A simple shared secret sent in the request header `kuhb-header`. Check it in your
+  frontend to control access.
+- **Does it support split view and block level variance?** Yes.
+- **Do I need to register anything in `Program.cs`?** No. Everything is auto-registered.
+- **Where are settings stored?** In `appsettings.json`, and preview-enabled blocks in `blockPreview/state.json`.
+- **Can I use this with Razor-based frontends?** Yes. Set `UseMVC: true` — see [Razor / MVC mode](#razor--mvc-mode).
+  Rick Butterfield's Razor-only package is another good option for traditional sites:
   https://github.com/rickbutterfield/BlockPreview/
+- **What happens if preview fails?** The block falls back to Umbraco's default label with the reason underneath (for
+  example "Frontend at https://... did not respond within 30 seconds"), together with a short correlation id. The same
+  failure is logged as a warning with page, culture, content type, target and elapsed time; set `Debug` to `true` to
+  include full stack traces and successful requests.
 
-- **What happens if preview fails?**  
-  The block falls back to Umbraco's default label with the reason underneath (for example "View '~/Views/Partials/blockgrid/Components/hero.cshtml' threw while rendering block 'hero': ..." or "Frontend at https://... did not respond within 30 seconds"), together with a short correlation id. The same failure is logged as a warning with page, culture, content type, target and elapsed time; set `Debug` to `true` to include full stack traces and successful requests.
+## Development
+
+```
+src/Kraftvaerk.Umbraco.Headless.BlockPreview/            the NuGet package (Razor class library, net10.0 + net11.0)
+src/Kraftvaerk.Umbraco.Headless.BlockPreview.Extension/  backoffice extension (Vite + TypeScript + Lit)
+tests/Kraftvaerk.Umbraco.Headless.BlockPreview.Tests/    xUnit unit tests, run against Umbraco 17, 18 and 19
+tests/e2e/                                               Playwright backoffice tests
+sites/v17, sites/v18, sites/v19                          Umbraco dev sites (shared uSync content in sites/uSync)
+example-preview-frontend/                                minimal Node frontend that renders previews
+```
+
+Requirements: .NET 11 SDK (see `global.json`; it builds the `net10.0` target too, and the .NET 10 runtime is needed to
+run the Umbraco 17/18 tests and sites), Node.js 20+.
+
+```powershell
+git clone https://github.com/kraftvaerk/kraftvaerk.umbraco.headless.blockpreview
+cd kraftvaerk.umbraco.headless.blockpreview
+./build.ps1 verify          # build, unit tests (17/18/19), pack, e2e on all three sites against the nupkg
+```
+
+| Command | Does |
+|---------|------|
+| `./build.ps1 build` | `npm ci` + extension build, `dotnet build -c Release` for both target frameworks |
+| `./build.ps1 test` | unit tests: net10.0 @ Umbraco 17.8.3, net10.0 @ 18.3.3, net11.0 @ 19.0.0-rc4 |
+| `./build.ps1 pack` | `dotnet pack` to `artifacts/nupkg` and validate the nupkg (both libs, dependency ranges, static web assets, README, icon) |
+| `./build.ps1 run -Umbraco 19 [-Package]` | run a dev site plus the example frontend; `-Package` uses the packed nupkg |
+| `./build.ps1 e2e [-Umbraco 17,18,19] [-ProjectReference]` | start example frontend + site, run Playwright, stop both — per version, against the nupkg by default |
+| `./build.ps1 verify` | clean-sites → build → test → pack → e2e; writes `artifacts/verify-summary.md` |
+| `./build.ps1 clean-sites` | delete the sites' databases so the next run reinstalls and re-imports uSync |
+
+Dev sites (login **admin@example.com / 1234567890**, SQLite, unattended install, content imported by uSync on first
+boot):
+
+| Site | Umbraco | Backoffice | HTTP | Example frontend |
+|------|---------|------------|------|------------------|
+| `sites/v17` | 17.8.3 | https://localhost:44217/umbraco | http://localhost:54217 | http://localhost:3217 |
+| `sites/v18` | 18.3.3 | https://localhost:44218/umbraco | http://localhost:54218 | http://localhost:3218 |
+| `sites/v19` | 19.0.0-rc4 | https://localhost:44219/umbraco | http://localhost:54219 | http://localhost:3219 |
+
+The sites reference `src/` by default (`dotnet run --project sites/v19`; start the frontend with
+`PORT=3219 node example-preview-frontend/server.js`), or the packed nupkg with `-p:UseLocalPackage=true`
+(which is what `build.ps1 e2e` does). The "Test" blog post has a Block List and a Block Grid with preview-enabled
+`testBlock`s. Unit tests for one version: `dotnet test tests/Kraftvaerk.Umbraco.Headless.BlockPreview.Tests -f net10.0 -p:UmbracoCmsVersion=18.3.3`.
+
+While working on the extension, `npm run dev` in `src/*.Extension` rebuilds on change (`OUT_DIR` redirects the output).
+Build the package without Node with `-p:SkipExtensionBuild=true`.
+
+I develop up against my own headless project, [kasparboelkjeldsen/kjeldsen.dev](https://github.com/kasparboelkjeldsen/kjeldsen.dev);
+the test block used here is also implemented there.
 
 ## Changelog
 
-### 1.5.0
-
-- **Razor / MVC mode** (`UseMVC: true`): render blocks in-process through your own partial views, with configurable view folders, ModelsBuilder models, the correct `BlockGridItem`/`BlockListItem`/`RichTextBlockItem` type, page context (`Umbraco.AssignedContentItem`), culture, and link neutralisation.
-- **Stylesheet endpoint** (`Stylesheets` + `/api/v1/Kraftvaerk.Umbraco.Headless.Blockpreview/css`) that makes site CSS work inside the backoffice shadow DOM.
-- **Fix:** an unroutable page (unpublished, no domain, snapshot not yet updated) made the preview endpoint throw `UriFormatException` and every block on the page show "Internal Server Error". Domain resolution now tolerates "#"/relative URLs, walks up to the nearest routable ancestor, and never fails the preview.
-- **Fix:** invalid page or content type ids no longer throw out of the action.
-- **Fix:** `blockpreview/state.json` reads and writes are serialised and written atomically ("file is being used by another process").
-- **Fix:** the preview endpoint now requires backoffice authorization (`[Authorize(Policy = BackOfficeAccess)]`).
-- Failures are always logged with context and a correlation id, and the editor sees the actual reason instead of "Internal Server Error".
-- Frontend timeout is configurable (`TimeoutSeconds`, default raised from 10 to 30) and cancelled when the editor moves on.
-- The backoffice queues preview requests (`MaxConcurrentPreviews`, default 6), cancels superseded ones, and no longer double-fires the first request.
-- The preview request now carries `editor`, `contentKey`, `columnSpan` and `rowSpan`.
-- **Multilanguage fixes** (#4, #5, #6, by Mark Brunner and Mads Mørch Schou): the culture being edited is applied to the variation and thread context before any value is resolved, so nested blocks render in the right language; the backend model sent to the frontend carries `culture`; block labels render through UFM (`{umbValue:alias}`) and icon values with extra classes resolve correctly.
-- Block data normalisation (editor shape → stored shape) now lives in `BlockValueNormalizer`, a pure class with unit tests. Nested block values whose entries lack an `editorAlias` are resolved through their content type, so multi node tree pickers inside nested blocks convert correctly.
-- New `Kraftvaerk.Umbraco.Headless.BlockPreview.Tests` project (xUnit) with block JSON captured from the sample site. Run with `dotnet test`; the backend's npm build is skipped for test runs via `-p:BuildExtension=false`.
+See [CHANGELOG.md](CHANGELOG.md).
 
 ## License & Contributing
 
-This package is open source and licensed under the [MIT License](https://opensource.org/licenses/MIT).
+This package is open source and licensed under the [MIT License](LICENSE).
 
-I welcome contributions! If you find a bug, want to improve something, or have an idea for a feature, feel free to open an issue or submit a pull request.
+I welcome contributions! If you find a bug, want to improve something, or have an idea for a feature, feel free to
+open an issue or submit a pull request.
 
 - Kaspar
