@@ -1,10 +1,10 @@
 # Kraftvaerk.Umbraco.Headless.BlockPreview
 
-Live preview of your blocks, right inside the backoffice - powered by your frontend.
-
-[![NuGet](https://img.shields.io/nuget/vpre/Kraftvaerk.Umbraco.Headless.BlockPreview)](https://www.nuget.org/packages/Kraftvaerk.Umbraco.Headless.BlockPreview)
-[![Umbraco Marketplace](https://img.shields.io/badge/umbraco-marketplace-3544b1)](https://marketplace.umbraco.com/package/kraftvaerk.umbraco.headless.blockpreview)
+[![NuGet](https://img.shields.io/nuget/vpre/Kraftvaerk.Umbraco.Headless.BlockPreview?label=NuGet)](https://www.nuget.org/packages/Kraftvaerk.Umbraco.Headless.BlockPreview)
+[![Umbraco Marketplace](https://img.shields.io/badge/Umbraco-Marketplace-3544B1)](https://marketplace.umbraco.com/package/kraftvaerk.umbraco.headless.blockpreview)
 [![CI](https://github.com/kraftvaerk/kraftvaerk.umbraco.headless.blockpreview/actions/workflows/ci.yml/badge.svg)](https://github.com/kraftvaerk/kraftvaerk.umbraco.headless.blockpreview/actions/workflows/ci.yml)
+
+Live preview of your blocks, right inside the backoffice - powered by your frontend.
 
 Headless.BlockPreview lets content editors preview individual blocks **inline** while editing, using real HTML from
 your headless frontend. This is not Umbraco's page preview — it's a live preview of each block right inside the
@@ -18,16 +18,18 @@ editing UI.
 
 ## Compatibility
 
-| Umbraco      | .NET    | Package version | Status |
-|--------------|---------|-----------------|--------|
-| 19 (RC)      | .NET 11 | 1.6.0-rc.1+     | ✔ (tested on 19.0.0-rc4) |
-| 18           | .NET 10 | 1.4.1+          | ✔ (tested on 18.3.3) |
-| 17 (LTS)     | .NET 10 | 1.4.1+ (needs 17.5.0 or newer) | ✔ (tested on 17.8.3) |
-| 16 and older | -       | 1.3.x and older | ✘ |
+| Umbraco                | .NET                | Package version | Tested with    |
+|------------------------|---------------------|-----------------|----------------|
+| 19 (RC)                | .NET 11 (`net11.0`) | 1.6.0-rc.1 ✔    | 19.0.0-rc4     |
+| 18                     | .NET 10 (`net10.0`) | 1.6.0-rc.1 ✔    | 18.3.3         |
+| 17 (LTS), 17.5.3+      | .NET 10 (`net10.0`) | 1.6.0-rc.1 ✔    | 17.5.3, 17.8.3 |
+| 17.5.0 – 17.5.2        | .NET 10             | 1.5.x           |                |
+| 16 and older           | .NET 9 and older    | 1.3.x and older |                |
 
-One package covers all three: the `net10.0` build depends on `Umbraco.Cms [17.5.0, 19.0.0)`, the `net11.0` build on
-`Umbraco.Cms [19.0.0-rc4, 20.0.0)`. The `-rc` suffix is only there because Umbraco 19 itself is still a release
-candidate.
+One package covers Umbraco 17, 18 and 19: the `net10.0` asset depends on `Umbraco.Cms [17.5.3, 19.0.0)`, the `net11.0`
+asset on `Umbraco.Cms [19.0.0-rc4, 20.0.0)`. The minimum Umbraco 17 version is 17.5.3, the first release without the
+Delivery API advisory [GHSA-wr57-hqmp-fgvh](https://github.com/advisories/GHSA-wr57-hqmp-fgvh). The `-rc` suffix is
+there because Umbraco 19 itself is still a release candidate; it goes away when Umbraco 19 is released.
 
 ## Installation
 
@@ -77,10 +79,10 @@ When enabled:
 How you render that HTML is entirely up to you — use Vue, React, Razor, or `document.write`.  
 ✨ *It's your problem*
 
-This repository includes a minimal Node-based preview target in `example-preview-frontend`:
+This repository includes a minimal Node-based preview target in `example-frontend`:
 
 ```bash
-cd example-preview-frontend
+cd example-frontend
 npm install
 npm start          # listens on http://localhost:3001 (PORT=... to change), exposes POST /__blockpreview
 ```
@@ -210,7 +212,7 @@ web component, and fonts don't load in that context. The package therefore tries
 }
 ```
 
-## Extending
+## Extending / API
 
 ### Per-site behaviour
 
@@ -264,50 +266,64 @@ Register it in DI like any other Umbraco service (after the package's composer).
 
 ## Development
 
+<!-- >>> kraftvaerk-shared:readme-development (edit in kraftvaerk-umbraco/shared/blocks, then run sync-shared.ps1) -->
+Requirements: the .NET 11 SDK (see `global.json`; it also builds the `net10.0` target), Node.js 20+ with npm on
+`PATH`, and Windows PowerShell 5.1 or PowerShell 7 for `build.ps1`.
+
+```powershell
+./build.ps1 verify     # build -> unit tests (17.5.3 floor, 17, 18, 19) -> pack -> e2e on 17/18/19 against the nupkg
+```
+
+| Command | What it does |
+|---------|--------------|
+| `./build.ps1 build` | `npm ci` + build the backoffice extension (if any), `dotnet build -c Release` (net10.0 + net11.0) |
+| `./build.ps1 test` | unit tests: net10.0 @ Umbraco 17.5.3 (floor), 17.8.3, 18.3.3 and net11.0 @ 19.0.0-rc4 |
+| `./build.ps1 pack` | pack to `artifacts/nupkg` and validate the nupkg (both TFMs, dependency ranges, assets, README, icon) |
+| `./build.ps1 run -Umbraco 17\|18\|19 [-Package]` | run a dev site (+ example frontend); `-Package`: against the packed nupkg |
+| `./build.ps1 e2e [-Umbraco 17,18,19] [-ProjectReference]` | start each site, run Playwright, stop it; default: all three against the packed nupkg |
+| `./build.ps1 verify [-ProjectReference]` | all of the above from a clean database; summary in `artifacts/verify-summary.md` |
+| `./build.ps1 clean-sites` | delete the site databases; the next run reinstalls and re-imports uSync |
+
+The dev sites install themselves unattended (SQLite) and import their uSync seed on first boot. Log in with
+**admin@example.com / 1234567890**. A site references `src/` by default; built with `-p:UseLocalPackage=true` (what
+`run -Package`, `e2e` and `verify` do) it restores the packed nupkg from `artifacts/nupkg` instead.
+
+To run the Playwright tests against a site you started yourself:
+
+```powershell
+./build.ps1 run -Umbraco 19                                   # in one terminal
+cd tests/e2e; npm ci; npx playwright install chromium         # in another
+$env:UMBRACO_URL = 'https://localhost:<https port>'; npx playwright test   # + $env:FRONTEND_URL for headless packages
+```
+<!-- <<< kraftvaerk-shared:readme-development -->
+
+### Dev sites
+
+| Site | Umbraco | .NET | Backoffice | HTTP | Example frontend |
+|------|---------|------|------------|------|------------------|
+| `sites/v17` | 17.8.3 | net10.0 | https://localhost:44217/umbraco | http://localhost:54217 | http://localhost:3217 |
+| `sites/v18` | 18.3.3 | net10.0 | https://localhost:44218/umbraco | http://localhost:54218 | http://localhost:3218 |
+| `sites/v19` | 19.0.0-rc4 | net11.0 | https://localhost:44219/umbraco | http://localhost:54219 | http://localhost:3219 |
+
+The sites share one uSync folder (`sites/uSync`). The "Test" blog post has a Block List and a Block Grid with
+preview-enabled `testBlock`s, rendered by the example frontend (`example-frontend/server.js`, port from `PORT`;
+`build.ps1 run`/`e2e` start it for you). Unit tests for one version:
+`dotnet test tests/Kraftvaerk.Umbraco.Headless.BlockPreview.Tests -f net10.0 -p:UmbracoCmsVersion=18.3.3`.
+
+### Repository layout
+
 ```
 src/Kraftvaerk.Umbraco.Headless.BlockPreview/            the NuGet package (Razor class library, net10.0 + net11.0)
 src/Kraftvaerk.Umbraco.Headless.BlockPreview.Extension/  backoffice extension (Vite + TypeScript + Lit)
-tests/Kraftvaerk.Umbraco.Headless.BlockPreview.Tests/    xUnit unit tests, run against Umbraco 17, 18 and 19
+tests/Kraftvaerk.Umbraco.Headless.BlockPreview.Tests/    xUnit unit tests (+ the shared tests in tests/Shared)
 tests/e2e/                                               Playwright backoffice tests
 sites/v17, sites/v18, sites/v19                          Umbraco dev sites (shared uSync content in sites/uSync)
-example-preview-frontend/                                minimal Node frontend that renders previews
+example-frontend/                                        minimal Node frontend that renders previews
 ```
-
-Requirements: .NET 11 SDK (see `global.json`; it builds the `net10.0` target too, and the .NET 10 runtime is needed to
-run the Umbraco 17/18 tests and sites), Node.js 20+.
-
-```powershell
-git clone https://github.com/kraftvaerk/kraftvaerk.umbraco.headless.blockpreview
-cd kraftvaerk.umbraco.headless.blockpreview
-./build.ps1 verify          # build, unit tests (17/18/19), pack, e2e on all three sites against the nupkg
-```
-
-| Command | Does |
-|---------|------|
-| `./build.ps1 build` | `npm ci` + extension build, `dotnet build -c Release` for both target frameworks |
-| `./build.ps1 test` | unit tests: net10.0 @ Umbraco 17.8.3, net10.0 @ 18.3.3, net11.0 @ 19.0.0-rc4 |
-| `./build.ps1 pack` | `dotnet pack` to `artifacts/nupkg` and validate the nupkg (both libs, dependency ranges, static web assets, README, icon) |
-| `./build.ps1 run -Umbraco 19 [-Package]` | run a dev site plus the example frontend; `-Package` uses the packed nupkg |
-| `./build.ps1 e2e [-Umbraco 17,18,19] [-ProjectReference]` | start example frontend + site, run Playwright, stop both — per version, against the nupkg by default |
-| `./build.ps1 verify` | clean-sites → build → test → pack → e2e; writes `artifacts/verify-summary.md` |
-| `./build.ps1 clean-sites` | delete the sites' databases so the next run reinstalls and re-imports uSync |
-
-Dev sites (login **admin@example.com / 1234567890**, SQLite, unattended install, content imported by uSync on first
-boot):
-
-| Site | Umbraco | Backoffice | HTTP | Example frontend |
-|------|---------|------------|------|------------------|
-| `sites/v17` | 17.8.3 | https://localhost:44217/umbraco | http://localhost:54217 | http://localhost:3217 |
-| `sites/v18` | 18.3.3 | https://localhost:44218/umbraco | http://localhost:54218 | http://localhost:3218 |
-| `sites/v19` | 19.0.0-rc4 | https://localhost:44219/umbraco | http://localhost:54219 | http://localhost:3219 |
-
-The sites reference `src/` by default (`dotnet run --project sites/v19`; start the frontend with
-`PORT=3219 node example-preview-frontend/server.js`), or the packed nupkg with `-p:UseLocalPackage=true`
-(which is what `build.ps1 e2e` does). The "Test" blog post has a Block List and a Block Grid with preview-enabled
-`testBlock`s. Unit tests for one version: `dotnet test tests/Kraftvaerk.Umbraco.Headless.BlockPreview.Tests -f net10.0 -p:UmbracoCmsVersion=18.3.3`.
 
 While working on the extension, `npm run dev` in `src/*.Extension` rebuilds on change (`OUT_DIR` redirects the output).
-Build the package without Node with `-p:SkipExtensionBuild=true`.
+Build the package without Node with `-p:SkipExtensionBuild=true`. The assembly and namespaces keep their historical
+name, `Kraftvaerk.Umbraco.Headless.BlockPreview.Backend`, so existing code that references them keeps compiling.
 
 I develop up against my own headless project, [kasparboelkjeldsen/kjeldsen.dev](https://github.com/kasparboelkjeldsen/kjeldsen.dev);
 the test block used here is also implemented there.
@@ -316,7 +332,7 @@ the test block used here is also implemented there.
 
 See [CHANGELOG.md](CHANGELOG.md).
 
-## License & Contributing
+## License
 
 This package is open source and licensed under the [MIT License](LICENSE).
 

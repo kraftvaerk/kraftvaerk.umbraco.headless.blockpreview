@@ -1,12 +1,13 @@
 # Changelog
 
-All notable changes to `Kraftvaerk.Umbraco.Headless.BlockPreview` are documented here.
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package follows
+All notable changes to this project are documented here. The format is based on
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows
 [Semantic Versioning](https://semver.org/).
 
 ## [1.6.0-rc.1] - 2026-12-08
 
 ### Added
+
 - **Umbraco 19 support** (19.0.0-rc4 and later 19.x). The package now multi-targets `net10.0` (Umbraco 17 and 18)
   and `net11.0` (Umbraco 19). The prerelease suffix only reflects that the Umbraco 19 asset depends on an Umbraco
   release candidate; it is lifted once Umbraco 19 is GA.
@@ -22,6 +23,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   switchable between the project reference and the packed nupkg (`-p:UseLocalPackage=true`).
 
 ### Changed
+
+- Minimum Umbraco 17 version raised to 17.5.3 (`net10.0` asset: `[17.5.3, 19.0.0)`). Earlier 17.x releases are affected by [GHSA-wr57-hqmp-fgvh](https://github.com/advisories/GHSA-wr57-hqmp-fgvh); sites that cannot upgrade Umbraco yet stay on 1.5.x.
+- Build, tests and docs follow the shared Kraftvaerk Umbraco package standard: one `build.ps1` for all packages, unit tests also run against the 17.5.3 floor, and a binary-compatibility test resolves every Umbraco type and member the package uses on each tested Umbraco version.
+- The example frontend folder is now `example-frontend` (was `example-preview-frontend`), as in the other Kraftvaerk packages.
+- The backoffice extension is typed against `@umbraco-cms/backoffice` 17 (it also type-checks against 19.0.0-rc4) instead of 18.0.0-rc2.
 - The backoffice extension ships as **static web assets** (`App_Plugins/Kraftvaerk.Umbraco.Headless.BlockPreview/`)
   instead of being copied into the site's `wwwroot` on every build. The copy that 1.5 and earlier left in
   `wwwroot/App_Plugins/Kraftvaerk.Umbraco.Headless.BlockPreview.extension/` is removed automatically on the next
@@ -35,6 +41,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   `getLatestToken()`/`getServerUrl()`, which Umbraco 19 removed.
 
 ### Removed
+
 - The old `Umbraco/17.4.2` and `Umbraco/18.0.0-rc2` sample sites (their uSync content, views and preview state live
   on in `sites/`), the stale `.nuspec`, `bootstrapper.version`, vendored `.agents` skills and the VS `.esproj`.
 
@@ -76,4 +83,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Umbraco 17.5 support.
 
-[1.6.0-rc.1]: https://github.com/kraftvaerk/kraftvaerk.umbraco.headless.blockpreview/compare/main...feature/umbraco-19
+[1.6.0-rc.1]: https://www.nuget.org/packages/Kraftvaerk.Umbraco.Headless.BlockPreview/1.6.0-rc.1
+[1.5.1]: https://www.nuget.org/packages/Kraftvaerk.Umbraco.Headless.BlockPreview/1.5.1
+[1.5.0]: https://www.nuget.org/packages/Kraftvaerk.Umbraco.Headless.BlockPreview/1.5.0
+[1.4.1]: https://www.nuget.org/packages/Kraftvaerk.Umbraco.Headless.BlockPreview/1.4.1
