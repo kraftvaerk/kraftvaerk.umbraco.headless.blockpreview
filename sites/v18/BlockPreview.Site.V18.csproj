@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- Umbraco 18 dev site. Shared setup: ../Directory.Build.props and ../Directory.Build.targets. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <SiteUmbracoVersion>18.3.3</SiteUmbracoVersion>
+    <SiteUSyncVersion>18.3.4</SiteUSyncVersion>
+    <RootNamespace>BlockPreview.Site.V18</RootNamespace>
+  </PropertyGroup>
+</Project>

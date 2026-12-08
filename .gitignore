@@ -505,3 +505,6 @@ App_Data/
 tests/e2e/test-results/
 tests/e2e/playwright-report/
 tests/e2e/.auth/
+# Package-mode builds of the dev sites (-p:UseLocalPackage=true)
+bin.package/
+obj.package/

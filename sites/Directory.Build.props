@@ -1,0 +1,26 @@
+<Project>
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)..'))" />
+
+  <!--
+    Dev sites reference the package two ways:
+      default                     ProjectReference to src/ (dev loop)
+      -p:UseLocalPackage=true     PackageReference to the nupkg packed into artifacts/nupkg (what verify/e2e use)
+    The package build gets its own bin/obj folders so switching modes never mixes restore graphs or outputs.
+  -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <BlockPreviewRepoRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..'))</BlockPreviewRepoRoot>
+    <BlockPreviewLocalFeed>$(BlockPreviewRepoRoot)artifacts\nupkg</BlockPreviewLocalFeed>
+    <BlockPreviewPackageVersion Condition="'$(BlockPreviewPackageVersion)' == ''">$(VersionPrefix)-$(VersionSuffix)</BlockPreviewPackageVersion>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(UseLocalPackage)' == 'true'">
+    <BaseIntermediateOutputPath>obj.package\</BaseIntermediateOutputPath>
+    <BaseOutputPath>bin.package\</BaseOutputPath>
+    <RestoreAdditionalProjectSources>$(BlockPreviewLocalFeed)</RestoreAdditionalProjectSources>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <DefaultItemExcludes>$(DefaultItemExcludes);bin\**;obj\**;bin.package\**;obj.package\**;umbraco\Data\**;umbraco\Logs\**</DefaultItemExcludes>
+  </PropertyGroup>
+</Project>
