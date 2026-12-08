@@ -9,9 +9,10 @@ import { UMB_VARIANT_WORKSPACE_CONTEXT } from "@umbraco-cms/backoffice/workspace
 import { css, html } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { unsafeHTML } from "lit/directives/unsafe-html.js";
-import { ApiError, BlockPreviewClient, BlockPreviewResponse, CancelablePromise, CancelError, HeadlessPreviewToggleModel } from "../blockpreview-api";
+import { ApiError, BlockPreviewResponse, CancelablePromise, CancelError, HeadlessPreviewToggleModel } from "../blockpreview-api";
 import { UMB_AUTH_CONTEXT } from "@umbraco-cms/backoffice/auth";
 import { PreviewQueue, StalePreviewError } from "./previewQueue.js";
+import { createBlockPreviewClient } from "../api-client.js";
 
 const elementName = 'umb-headless-preview';
 
@@ -233,14 +234,9 @@ export class HeadlessPreviewElement extends UmbLitElement implements UmbBlockEdi
       if (isStale()) return;
 
       const response = await HeadlessPreviewElement.queue.run(async () => {
-        const token = await this.#authContext?.getLatestToken();
-        if (!token) throw new Error('Not authenticated');
         if (isStale()) throw new StalePreviewError();
 
-        const client = new BlockPreviewClient({
-          BASE: this.#authContext?.getServerUrl() ?? '',
-          TOKEN: token,
-        });
+        const client = createBlockPreviewClient(this.#authContext);
 
         const request = client.kraftvaerkUmbracoHeadlessBlockpreviewApiV1.postApiV1KraftvaerkUmbracoHeadlessBlockpreview({
           requestBody: blockPreviewObject,

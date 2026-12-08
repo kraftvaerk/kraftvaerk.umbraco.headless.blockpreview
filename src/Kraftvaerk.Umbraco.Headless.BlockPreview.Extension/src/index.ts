@@ -9,17 +9,17 @@ import { HeadlessWorkspaceViewElement } from './elements/headlessWorkspaceView.e
 import { UMB_BLOCK_GRID_TYPE_WORKSPACE_ALIAS } from '@umbraco-cms/backoffice/block-grid';
 import { UMB_BLOCK_LIST_TYPE_WORKSPACE_ALIAS } from '@umbraco-cms/backoffice/block-list';
 import { UMB_AUTH_CONTEXT } from '@umbraco-cms/backoffice/auth';
-import { BlockPreviewClient } from './blockpreview-api/BlockPreviewClient.js';
+import type { BlockPreviewClient } from './blockpreview-api/BlockPreviewClient.js';
+import { createBlockPreviewClient } from './api-client.js';
 import { HeadlessPreviewToggleModel } from './blockpreview-api/index.js';
 
 export const onInit: UmbEntryPointOnInit = async (_host, extensionRegistry) => {
   _host.consumeContext(UMB_AUTH_CONTEXT, async (authContext) => {
-    const token = await authContext?.getLatestToken() ?? '';
-    const base = authContext?.getServerUrl() ?? '';
-    const enabledBlocks = await fetchEnabledBlocks(base, token);
+    const client = createBlockPreviewClient(authContext);
+    const enabledBlocks = await fetchEnabledBlocks(client);
 
     HeadlessPreviewElement.blockSettings = enabledBlocks;
-    await applyClientSettings(base, token);
+    await applyClientSettings(client);
 
     const blockPreview : ManifestBlockEditorCustomView = {
       alias: 'Kraftvaerk.Umbraco.Headless.BlockPreview',
@@ -87,11 +87,10 @@ export const onInit: UmbEntryPointOnInit = async (_host, extensionRegistry) => {
   });
 };
 
-async function fetchEnabledBlocks(base: string, token: string): Promise<HeadlessPreviewToggleModel[]> {
+async function fetchEnabledBlocks(client: BlockPreviewClient): Promise<HeadlessPreviewToggleModel[]> {
 
   tryInsertGlobalFonts();
   try {
-    const client = new BlockPreviewClient({ BASE: base, TOKEN: token });
 
     const data = await client.kraftvaerkUmbracoHeadlessBlockpreviewApiV1.optionsApiV1KraftvaerkUmbracoHeadlessBlockpreview();
 
@@ -104,9 +103,8 @@ async function fetchEnabledBlocks(base: string, token: string): Promise<Headless
 }
 
 /** Reads runtime settings (queue size etc.) from the backend. Older backends without the endpoint keep the defaults. */
-async function applyClientSettings(base: string, token: string) {
+async function applyClientSettings(client: BlockPreviewClient) {
   try {
-    const client = new BlockPreviewClient({ BASE: base, TOKEN: token });
     const settings = await client.kraftvaerkUmbracoHeadlessBlockpreviewApiV1.getApiV1KraftvaerkUmbracoHeadlessBlockpreviewSettings();
     if (settings?.maxConcurrentPreviews) {
       HeadlessPreviewElement.queue.maxConcurrent = settings.maxConcurrentPreviews;

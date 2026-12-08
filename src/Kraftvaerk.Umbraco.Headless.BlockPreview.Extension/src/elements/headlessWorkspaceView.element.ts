@@ -2,7 +2,8 @@ import { UMB_PROPERTY_DATASET_CONTEXT } from '@umbraco-cms/backoffice/property';
 import { UmbLitElement } from '@umbraco-cms/backoffice/lit-element';
 import { html, css } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
-import { BlockPreviewClient, HeadlessPreviewToggleModel } from '../blockpreview-api';
+import { HeadlessPreviewToggleModel } from '../blockpreview-api';
+import { createBlockPreviewClient } from '../api-client.js';
 import { UMB_AUTH_CONTEXT } from '@umbraco-cms/backoffice/auth';
 
 const elementName = 'umb-headless-preview-workspace-view';
@@ -59,13 +60,7 @@ export class HeadlessWorkspaceViewElement extends UmbLitElement {
   private async loadInitialState() {
     try {
       this.consumeContext(UMB_AUTH_CONTEXT, async (authContext) => {
-        const token = await authContext?.getLatestToken() ?? '';
-        const base = authContext?.getServerUrl() ?? '';
-
-        const client = new BlockPreviewClient({
-          BASE: base,
-          TOKEN: token,
-        });
+        const client = createBlockPreviewClient(authContext);
 
         const response = await client.kraftvaerkUmbracoHeadlessBlockpreviewApiV1.getApiV1KraftvaerkUmbracoHeadlessBlockpreview({
           id: this.model.id,
@@ -86,13 +81,7 @@ export class HeadlessWorkspaceViewElement extends UmbLitElement {
     this.model = { ...this.model, ...partial };
 
     this.consumeContext(UMB_AUTH_CONTEXT, async (authContext) => {
-      const token = await authContext?.getLatestToken() ?? '';
-      const base = authContext?.getServerUrl() ?? '';
-
-      const client = new BlockPreviewClient({
-        BASE: base,
-        TOKEN: token,
-      });
+      const client = createBlockPreviewClient(authContext);
 
       await client.kraftvaerkUmbracoHeadlessBlockpreviewApiV1.putApiV1KraftvaerkUmbracoHeadlessBlockpreview({
         requestBody: this.model,
