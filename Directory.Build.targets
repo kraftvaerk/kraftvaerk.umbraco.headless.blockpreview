@@ -1,0 +1,13 @@
+<Project>
+  <!--
+    Applies to src/ and tests/ (the sites have their own Directory.Build.targets).
+
+    Umbraco.Cms.Targets copies appsettings/package schema files into the folder of every project that references
+    Umbraco and rewrites appsettings-schema.json there, once per target framework. In these multi-targeted projects
+    the net10.0 and net11.0 builds do that at the same time and fail with "file is being used by another process"
+    (MSB4018). The files are only useful in a site, so the targets are replaced with no-ops here.
+    (Imported after the NuGet package targets, so these definitions win.)
+  -->
+  <Target Name="CopyUmbracoJsonSchemaFiles" />
+  <Target Name="AddUmbracoJsonSchemaReferences" />
+</Project>
