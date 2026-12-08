@@ -1,0 +1,92 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <!--
+    net10.0 serves Umbraco 17 and 18, net11.0 serves Umbraco 19.
+    Shared metadata (version, authors, license, repo urls) lives in /Directory.Build.props.
+  -->
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <!-- Kept from the 1.x *.Backend project so the assembly and namespaces don't change for consumers. -->
+    <AssemblyName>Kraftvaerk.Umbraco.Headless.BlockPreview.Backend</AssemblyName>
+    <RootNamespace>Kraftvaerk.Umbraco.Headless.BlockPreview.Backend</RootNamespace>
+    <StaticWebAssetBasePath>/</StaticWebAssetBasePath>
+
+    <PackageId>Kraftvaerk.Umbraco.Headless.BlockPreview</PackageId>
+    <Title>Kraftvaerk.Umbraco.Headless.BlockPreview</Title>
+    <Description>Live preview of your blocks, right inside the backoffice - powered by your frontend. For Umbraco 17, 18 and 19.</Description>
+    <PackageTags>umbraco;plugin;package;umbraco-marketplace;kraftvaerk;headless;block preview;block grid;block list</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>logo.png</PackageIcon>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+
+  <!-- 17.5.0 is the floor the 1.4.1+ code relies on (block editor / published element APIs). -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <PackageReference Include="Umbraco.Cms" Version="[17.5.0, 19.0.0)" />
+    <PackageReference Include="HtmlAgilityPack" Version="1.12.4" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
+    <PackageReference Include="Umbraco.Cms" Version="[19.0.0-rc4, 20.0.0)" />
+    <!-- Umbraco 19 itself requires >= 1.13.1. -->
+    <PackageReference Include="HtmlAgilityPack" Version="1.13.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="buildTransitive\**" Pack="true" PackagePath="buildTransitive" />
+    <None Include="appsettings-schema.headlessBlockPreview.json" Pack="true" PackagePath="\" />
+    <None Include="Images\logo.png" Pack="true" PackagePath="\" />
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <!--
+    Build the backoffice extension (Vite) into wwwroot so it ships as static web assets
+    (staticwebassets/App_Plugins/Kraftvaerk.Umbraco.Headless.BlockPreview/ in the nupkg, served for both TFMs).
+
+    It runs before the SDK discovers static web assets, not after Build: files globbed at evaluation
+    time would otherwise be stale or missing ("No file exists for the asset" / NU5019).
+
+    -p:SkipExtensionBuild=true skips npm (unit test runs, CI jobs without Node) and uses whatever is
+    already in wwwroot. -p:BuildExtension=false is still honoured for 1.5 muscle memory.
+  -->
+  <PropertyGroup>
+    <SkipExtensionBuild Condition="'$(BuildExtension)' == 'false'">true</SkipExtensionBuild>
+    <ExtensionProjectDir>$(MSBuildProjectDirectory)\..\Kraftvaerk.Umbraco.Headless.BlockPreview.Extension\</ExtensionProjectDir>
+    <ExtensionOutDir>wwwroot\App_Plugins\Kraftvaerk.Umbraco.Headless.BlockPreview\</ExtensionOutDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ExtensionInputs Include="$(ExtensionProjectDir)src\**;$(ExtensionProjectDir)public\**" />
+    <ExtensionInputs Include="$(ExtensionProjectDir)package.json;$(ExtensionProjectDir)package-lock.json;$(ExtensionProjectDir)vite.config.ts;$(ExtensionProjectDir)tsconfig.json" />
+  </ItemGroup>
+
+  <Target Name="BuildExtension" BeforeTargets="ResolveProjectStaticWebAssets" Condition="'$(SkipExtensionBuild)' != 'true'">
+    <!-- Drop what evaluation globbed (not with a wildcard Remove: inside a target that only matches files that
+         still exist, and the other TFM's Vite run may already have replaced them). -->
+    <PropertyGroup>
+      <_ExtensionOutFullDir>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(ExtensionOutDir)'))</_ExtensionOutFullDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <_ExtensionEvaluatedContent Include="@(Content)" Condition="$([System.String]::Copy('%(Content.FullPath)').StartsWith('$(_ExtensionOutFullDir)', System.StringComparison.OrdinalIgnoreCase))" />
+      <Content Remove="@(_ExtensionEvaluatedContent)" />
+    </ItemGroup>
+
+    <!-- Both TFMs build in parallel and Vite empties its output folder. Going through one shared project
+         instance (no TargetFramework) runs npm once per build; the other TFM waits for it. -->
+    <MSBuild Projects="$(MSBuildProjectFullPath)" Targets="BuildExtensionCore" RemoveProperties="TargetFramework;RuntimeIdentifier" Properties="BlockPreviewExtensionBuild=true" />
+
+    <ItemGroup>
+      <Content Include="$(ExtensionOutDir)**" />
+    </ItemGroup>
+  </Target>
+
+  <!-- Vite rewrites dist.js on every build, so it doubles as the up-to-date marker. -->
+  <Target Name="BuildExtensionCore" Inputs="@(ExtensionInputs)" Outputs="$(ExtensionOutDir)dist.js">
+    <Exec Command="npm --version" StandardOutputImportance="low" ContinueOnError="true">
+      <Output TaskParameter="ExitCode" PropertyName="_NpmExitCode" />
+    </Exec>
+    <Error Condition="'$(_NpmExitCode)' != '0'" Text="npm was not found on PATH. Install Node.js 20 or newer, or build with -p:SkipExtensionBuild=true to reuse the extension already in $(ExtensionOutDir)." />
+    <Exec Command="npm ci --no-audit --no-fund" WorkingDirectory="$(ExtensionProjectDir)" Condition="!Exists('$(ExtensionProjectDir)node_modules')" />
+    <Exec Command="npm run build" WorkingDirectory="$(ExtensionProjectDir)" />
+  </Target>
+
+</Project>

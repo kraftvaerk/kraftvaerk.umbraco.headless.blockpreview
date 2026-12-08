@@ -1,0 +1,24 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!--
+    1.5 and earlier copied the backoffice extension into the consuming site's
+    wwwroot/App_Plugins/Kraftvaerk.Umbraco.Headless.BlockPreview.extension/ on every build.
+    Since 1.6 it ships as static web assets (App_Plugins/Kraftvaerk.Umbraco.Headless.BlockPreview/).
+    A leftover copy would register the same custom elements twice, so keep it out of the build
+    and remove it (the folder was only ever written by this package).
+  -->
+  <PropertyGroup>
+    <_KraftvaerkBlockPreviewLegacyDir>$(MSBuildProjectDirectory)\wwwroot\App_Plugins\Kraftvaerk.Umbraco.Headless.BlockPreview.extension\</_KraftvaerkBlockPreviewLegacyDir>
+    <DefaultItemExcludes>$(DefaultItemExcludes);wwwroot\App_Plugins\Kraftvaerk.Umbraco.Headless.BlockPreview.extension\**</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <!-- Registers the HeadlessBlockPreview section with Umbraco's appsettings schema (IntelliSense).
+       Lives here, not in a .props: the static web assets SDK generates buildTransitive/<PackageId>.props itself. -->
+  <ItemGroup>
+    <UmbracoJsonSchemaFiles Include="$(MSBuildThisFileDirectory)..\appsettings-schema.headlessBlockPreview.json" />
+  </ItemGroup>
+
+  <Target Name="RemoveLegacyKraftvaerkBlockPreviewAssets" BeforeTargets="BeforeBuild" Condition="Exists('$(_KraftvaerkBlockPreviewLegacyDir)')">
+    <Message Text="Kraftvaerk.Umbraco.Headless.BlockPreview: removing the extension copy left by 1.5 or earlier ($(_KraftvaerkBlockPreviewLegacyDir)). It is served as a static web asset now." Importance="high" />
+    <RemoveDir Directories="$(_KraftvaerkBlockPreviewLegacyDir)" />
+  </Target>
+</Project>

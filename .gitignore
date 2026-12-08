@@ -482,3 +482,26 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# ---- Kraftvaerk package standard ----
+# Extension build output (built by the package project before static web assets are resolved)
+src/Kraftvaerk.Umbraco.Headless.BlockPreview/wwwroot/App_Plugins/
+# Schema files Umbraco's build targets drop into every project that references it
+src/*/appsettings-schema.json
+src/*/appsettings-schema.Umbraco*.json
+src/*/umbraco-package-schema.json
+tests/*/appsettings-schema*.json
+tests/*/umbraco-package-schema.json
+sites/*/appsettings-schema*.json
+sites/*/umbraco-package-schema.json
+# Dev site runtime state
+sites/*/umbraco/Data/
+sites/*/umbraco/Logs/
+sites/*/umbraco/models/
+sites/*/wwwroot/media/
+*.sqlite*
+App_Data/
+# Playwright
+tests/e2e/test-results/
+tests/e2e/playwright-report/
+tests/e2e/.auth/

@@ -1,0 +1,27 @@
+<Project>
+  <!-- Shared by every project in the repo (package, tests and dev sites). -->
+  <PropertyGroup>
+    <!-- Single source of truth for the package version. -->
+    <VersionPrefix>1.6.0</VersionPrefix>
+    <VersionSuffix>rc.1</VersionSuffix>
+
+    <Authors>Kraftvaerk,Kaspar Boel Kjeldsen</Authors>
+    <Company>Kraftvaerk</Company>
+    <Copyright>Copyright (c) Kraftvaerk</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/kraftvaerk/kraftvaerk.umbraco.headless.blockpreview</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/kraftvaerk/kraftvaerk.umbraco.headless.blockpreview</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+
+    <!-- SourceLink ships with the .NET SDK; these make the symbols point at GitHub. -->
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true' or '$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+</Project>

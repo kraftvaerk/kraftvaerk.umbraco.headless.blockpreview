@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Unit tests run once per supported Umbraco version:
+      net10.0 + Umbraco 17.8.3 (default) / 18.3.3   ->  dotnet test -f net10.0 -p:UmbracoCmsVersion=18.3.3
+      net11.0 + Umbraco 19.0.0-rc4 (default)
+    build.ps1 test runs the whole matrix. A 17/18 version passed to the net11.0 leg (or a 19 version to
+    the net10.0 leg) is ignored, so one -p:UmbracoCmsVersion never produces an impossible combination.
+  -->
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <!-- The package's npm build is pointless for a unit test run. -->
+    <SkipExtensionBuild>true</SkipExtensionBuild>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <TestUmbracoCmsVersion>$(UmbracoCmsVersion)</TestUmbracoCmsVersion>
+    <TestUmbracoCmsVersion Condition="'$(TestUmbracoCmsVersion)' == '' or !($(TestUmbracoCmsVersion.StartsWith('17')) or $(TestUmbracoCmsVersion.StartsWith('18')))">17.8.3</TestUmbracoCmsVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net11.0'">
+    <TestUmbracoCmsVersion>$(UmbracoCmsVersion)</TestUmbracoCmsVersion>
+    <TestUmbracoCmsVersion Condition="'$(TestUmbracoCmsVersion)' == '' or $(TestUmbracoCmsVersion.StartsWith('17')) or $(TestUmbracoCmsVersion.StartsWith('18'))">19.0.0-rc4</TestUmbracoCmsVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
+    <PackageReference Include="Moq" Version="4.20.72" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+    <!-- Pins the Umbraco version under test (the package itself only states a range). -->
+    <PackageReference Include="Umbraco.Cms" Version="$(TestUmbracoCmsVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Lets a test assert which Umbraco version it is actually running against. -->
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>ExpectedUmbracoCmsVersion</_Parameter1>
+      <_Parameter2>$(TestUmbracoCmsVersion)</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\..\src\Kraftvaerk.Umbraco.Headless.BlockPreview\Kraftvaerk.Umbraco.Headless.BlockPreview.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="TestData\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

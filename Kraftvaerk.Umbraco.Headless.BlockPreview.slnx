@@ -1,12 +1,21 @@
 <Solution>
-  <Folder Name="/Umbraco/">
-    <Project Path="Umbraco/17.4.2/Umbraco-17.4.2.csproj" />
-    <Project Path="Umbraco/18.0.0-rc2/Umbraco-18.0.0-rc3.csproj" />
+  <Folder Name="/src/">
+    <Project Path="src/Kraftvaerk.Umbraco.Headless.BlockPreview/Kraftvaerk.Umbraco.Headless.BlockPreview.csproj" />
   </Folder>
-  <Project Path="Kraftvaerk.Umbraco.Headless.BlockPreview.Backend/Kraftvaerk.Umbraco.Headless.BlockPreview.Backend.csproj" />
-  <Project Path="Kraftvaerk.Umbraco.Headless.BlockPreview.Tests/Kraftvaerk.Umbraco.Headless.BlockPreview.Tests.csproj" />
-  <Project Path="Kraftvaerk.Umbraco.Headless.BlockPreview.Extension/Kraftvaerk.Umbraco.Headless.BlockPreview.Extension.esproj">
-    <Build />
-    <Deploy />
-  </Project>
+  <Folder Name="/tests/">
+    <Project Path="tests/Kraftvaerk.Umbraco.Headless.BlockPreview.Tests/Kraftvaerk.Umbraco.Headless.BlockPreview.Tests.csproj" />
+  </Folder>
+  <Folder Name="/sites/">
+    <Project Path="sites/v17/BlockPreview.Site.V17.csproj" />
+    <Project Path="sites/v18/BlockPreview.Site.V18.csproj" />
+    <Project Path="sites/v19/BlockPreview.Site.V19.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="build.ps1" />
+    <File Path="Directory.Build.props" />
+    <File Path="global.json" />
+    <File Path="nuget.config" />
+    <File Path="README.md" />
+    <File Path="CHANGELOG.md" />
+  </Folder>
 </Solution>

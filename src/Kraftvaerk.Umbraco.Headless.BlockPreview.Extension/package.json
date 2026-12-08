@@ -1,0 +1,26 @@
+{
+  "name": "kraftvaerk.umbraco.headless.blockpreview.extension",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc && vite build",
+    "dev": "vite build --watch",
+    "generate": "cross-env NODE_TLS_REJECT_UNAUTHORIZED=0 openapi-typescript-codegen --input https://localhost:44217/umbraco/swagger/Kraftvaerk.Umbraco.Headless.Blockpreview-api-v1/swagger.json --output ./src/blockpreview-api --client fetch --name BlockPreviewClient --useOptions"
+  },
+  "keywords": [],
+  "author": "Kraftvaerk",
+  "license": "MIT",
+  "dependencies": {
+    "lit": "^3.1.4"
+  },
+  "devDependencies": {
+    "@types/node": "^22.2.0",
+    "@umbraco-cms/backoffice": "18.0.0-rc2",
+    "cross-env": "^7.0.3",
+    "eslint": "^9.9.0",
+    "openapi-typescript-codegen": "^0.29.0",
+    "typescript": "^5.2.2",
+    "vite": "^5.3.1"
+  },
+  "version": "1.6.0-rc.1"
+}
