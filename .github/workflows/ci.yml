@@ -1,3 +1,5 @@
+# Shared by every Kraftvaerk Umbraco package repo (edit it in kraftvaerk-umbraco/shared/files, run sync-shared.ps1).
+# Everything repo-specific comes from build.config.psd1 / repo.props through build.ps1. No publishing.
 name: CI
 
 on:
@@ -10,16 +12,18 @@ permissions:
 
 jobs:
   build-test-pack:
-    # build.ps1 is written for Windows PowerShell 5.1 / PowerShell 7 on Windows (same as local dev).
+    name: Build, unit tests (Umbraco 17.5.3 floor / 17 / 18 / 19), pack
+    # Same shell as local development: Windows PowerShell 5.1.
     runs-on: windows-latest
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - uses: actions/setup-dotnet@v4
         with:
-          # net10.0 runtime for the Umbraco 17/18 test legs; the SDK itself comes from global.json (11.0.100).
+          # .NET 10 runtime for the Umbraco 17/18 test legs; the SDK itself comes from global.json.
           dotnet-version: 10.0.x
           global-json-file: global.json
 
@@ -27,20 +31,18 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: |
-            src/Kraftvaerk.Umbraco.Headless.BlockPreview.Extension/package-lock.json
-            tests/e2e/package-lock.json
+          cache-dependency-path: '**/package-lock.json'
 
-      - name: Build (extension + package, net10.0 and net11.0)
-        shell: pwsh
+      - name: Build
+        shell: powershell
         run: ./build.ps1 build
 
-      - name: Unit tests (Umbraco 17.8.3, 18.3.3, 19.0.0-rc4)
-        shell: pwsh
+      - name: Unit tests (net10.0 @ floor, 17, 18; net11.0 @ 19)
+        shell: powershell
         run: ./build.ps1 test
 
       - name: Pack and validate
-        shell: pwsh
+        shell: powershell
         run: ./build.ps1 pack
 
       - uses: actions/upload-artifact@v4

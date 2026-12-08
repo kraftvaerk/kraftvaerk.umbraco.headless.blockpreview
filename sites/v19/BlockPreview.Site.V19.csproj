@@ -1,9 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
-  <!-- Umbraco 19 dev site. Shared setup: ../Directory.Build.props and ../Directory.Build.targets. -->
+  <!-- Umbraco 19 dev site. Shared setup (Umbraco, uSync, the package): ../Directory.Build.props and .targets. -->
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
-    <SiteUmbracoVersion>19.0.0-rc4</SiteUmbracoVersion>
-    <SiteUSyncVersion>19.0.0-rc3</SiteUSyncVersion>
     <RootNamespace>BlockPreview.Site.V19</RootNamespace>
+    <SiteUmbracoVersion>$(Umbraco19Version)</SiteUmbracoVersion>
+    <SiteUSyncVersion>$(USync19Version)</SiteUSyncVersion>
   </PropertyGroup>
+
+  <!-- ModelsBuilder models for the sample document types (ModelsMode is Nothing; the MVC-mode views use them). -->
+  <ItemGroup>
+    <Compile Include="..\shared\models\*.cs" LinkBase="umbraco\models" />
+  </ItemGroup>
 </Project>

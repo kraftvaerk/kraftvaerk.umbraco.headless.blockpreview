@@ -1,7 +1,7 @@
-﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
+<Project Sdk="Microsoft.NET.Sdk.Razor">
   <!--
     net10.0 serves Umbraco 17 and 18, net11.0 serves Umbraco 19.
-    Shared metadata (version, authors, license, repo urls) lives in /Directory.Build.props.
+    Shared metadata lives in /Directory.Build.props, the version in /repo.props.
   -->
   <PropertyGroup>
     <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
@@ -16,17 +16,16 @@
     <PackageTags>umbraco;plugin;package;umbraco-marketplace;kraftvaerk;headless;block preview;block grid;block list</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>logo.png</PackageIcon>
-    <IncludeSymbols>true</IncludeSymbols>
-    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <IsPackable>true</IsPackable>
   </PropertyGroup>
 
-  <!-- 17.5.0 is the floor the 1.4.1+ code relies on (block editor / published element APIs). -->
+  <!-- Umbraco 17 (17.5.3+) + 18. Ranges and versions: Directory.Build.props. -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
-    <PackageReference Include="Umbraco.Cms" Version="[17.5.0, 19.0.0)" />
+    <PackageReference Include="Umbraco.Cms" Version="$(UmbracoNet10Range)" />
     <PackageReference Include="HtmlAgilityPack" Version="1.12.4" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
-    <PackageReference Include="Umbraco.Cms" Version="[19.0.0-rc4, 20.0.0)" />
+    <PackageReference Include="Umbraco.Cms" Version="$(UmbracoNet11Range)" />
     <!-- Umbraco 19 itself requires >= 1.13.1. -->
     <PackageReference Include="HtmlAgilityPack" Version="1.13.1" />
   </ItemGroup>

@@ -1,13 +1,49 @@
 <Project>
   <!--
-    Applies to src/ and tests/ (the sites have their own Directory.Build.targets).
+    Shared by src/ and tests/ (sites/ has its own Directory.Build.targets) and identical in every Kraftvaerk Umbraco
+    package repo. Edit it in kraftvaerk-umbraco/shared/files and run sync-shared.ps1.
+  -->
 
-    Umbraco.Cms.Targets copies appsettings/package schema files into the folder of every project that references
-    Umbraco and rewrites appsettings-schema.json there, once per target framework. In these multi-targeted projects
-    the net10.0 and net11.0 builds do that at the same time and fail with "file is being used by another process"
-    (MSB4018). The files are only useful in a site, so the targets are replaced with no-ops here.
-    (Imported after the NuGet package targets, so these definitions win.)
+  <!--
+    Umbraco.Cms.Targets copies its appsettings/package JSON schema files into every referencing project and rewrites
+    appsettings-schema.json there, once per target framework. In multi-targeted projects the net10.0 and net11.0
+    builds do that at the same time and fail with "file is being used by another process" (MSB4018). Only a site
+    needs those files, so the targets are no-ops here (this file is imported after the package targets, so it wins).
   -->
   <Target Name="CopyUmbracoJsonSchemaFiles" />
   <Target Name="AddUmbracoJsonSchemaReferences" />
+
+  <!--
+    Test projects: the Umbraco version under test is $(UmbracoTestVersion). Defaults: Umbraco17Version on net10.0,
+    Umbraco19Version on net11.0. Override with -p:UmbracoCmsVersion=...; the value only applies to the target framework
+    it runs on (17.x/18.x -> net10.0, 19.x -> net11.0), so a multi-target restore stays valid:
+      dotnet test -f net10.0 -p:UmbracoCmsVersion=18.3.3
+    Reference it from the test project: <PackageReference Include="Umbraco.Cms" Version="$(UmbracoTestVersion)" />
+  -->
+  <PropertyGroup Condition="'$(IsTestProject)' == 'true'">
+    <_UmbracoOverrideMajor Condition="'$(UmbracoCmsVersion)' != ''">$(UmbracoCmsVersion.Split('.')[0])</_UmbracoOverrideMajor>
+    <UmbracoTestVersion Condition="'$(TargetFramework)' == 'net11.0'">$(Umbraco19Version)</UmbracoTestVersion>
+    <UmbracoTestVersion Condition="'$(TargetFramework)' != 'net11.0'">$(Umbraco17Version)</UmbracoTestVersion>
+    <UmbracoTestVersion Condition="'$(_UmbracoOverrideMajor)' != '' and '$(TargetFramework)' == 'net11.0' and $(_UmbracoOverrideMajor) &gt;= 19">$(UmbracoCmsVersion)</UmbracoTestVersion>
+    <UmbracoTestVersion Condition="'$(_UmbracoOverrideMajor)' != '' and '$(TargetFramework)' != 'net11.0' and $(_UmbracoOverrideMajor) &lt; 19">$(UmbracoCmsVersion)</UmbracoTestVersion>
+    <!-- Tests pin reference and RC versions of Umbraco on purpose. -->
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+
+  <!-- The shared tests in tests/Shared (binary compatibility, version matrix guard) run in every test project. -->
+  <ItemGroup Condition="'$(IsTestProject)' == 'true'">
+    <Compile Include="$(MSBuildThisFileDirectory)tests\Shared\*.cs" LinkBase="Shared" />
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>UmbracoTestVersion</_Parameter1>
+      <_Parameter2>$(UmbracoTestVersion)</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>KraftvaerkPackageAssembly</_Parameter1>
+      <_Parameter2>$(KraftvaerkPackageAssembly)</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <Target Name="ReportUmbracoTestVersion" BeforeTargets="Build" Condition="'$(IsTestProject)' == 'true' and '$(TargetFramework)' != ''">
+    <Message Importance="high" Text="$(MSBuildProjectName) ($(TargetFramework)) -> Umbraco $(UmbracoTestVersion)" />
+  </Target>
 </Project>

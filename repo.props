@@ -1,0 +1,21 @@
+<Project>
+  <!--
+    Repo-specific MSBuild values, imported by the shared Directory.Build.props (which is identical in every
+    Kraftvaerk Umbraco package repo). build.ps1 and the dev sites read the package identity from here.
+  -->
+  <PropertyGroup>
+    <!-- Package version. The suffix stays while the net11.0 asset depends on an Umbraco 19 release candidate. -->
+    <VersionPrefix>1.6.0</VersionPrefix>
+    <VersionSuffix>rc.1</VersionSuffix>
+
+    <!-- GitHub repository name (kraftvaerk/<name>), used for the package and repository URLs. -->
+    <KraftvaerkRepoName>kraftvaerk.umbraco.headless.blockpreview</KraftvaerkRepoName>
+    <!-- Published NuGet id: never change it. -->
+    <KraftvaerkPackageId>Kraftvaerk.Umbraco.Headless.BlockPreview</KraftvaerkPackageId>
+    <!-- The package project, relative to the repo root (referenced by the dev sites in project-reference mode). -->
+    <KraftvaerkPackageProject>src\Kraftvaerk.Umbraco.Headless.BlockPreview\Kraftvaerk.Umbraco.Headless.BlockPreview.csproj</KraftvaerkPackageProject>
+    <!-- Assembly name of the package (kept from earlier versions for consumers); checked by build.ps1 pack and the
+         binary compatibility test. -->
+    <KraftvaerkPackageAssembly>Kraftvaerk.Umbraco.Headless.BlockPreview.Backend</KraftvaerkPackageAssembly>
+  </PropertyGroup>
+</Project>

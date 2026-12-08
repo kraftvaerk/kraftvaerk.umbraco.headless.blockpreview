@@ -1,30 +1,26 @@
 <Project>
-  <!-- Shared by sites/v17, v18, v19. Each site sets TargetFramework, SiteUmbracoVersion and SiteUSyncVersion. -->
-  <PropertyGroup>
-    <CompressionEnabled>false</CompressionEnabled>
-    <CopyRazorGenerateFilesToPublishDirectory>true</CopyRazorGenerateFilesToPublishDirectory>
-    <UmbracoAppLocalIcuVersion>72.1.0.3</UmbracoAppLocalIcuVersion>
-  </PropertyGroup>
-
+  <!--
+    Dev sites. Shared, identical in every Kraftvaerk Umbraco package repo: edit it in kraftvaerk-umbraco/shared/files
+    and run sync-shared.ps1. Replaces the root Directory.Build.targets for the sites (they need Umbraco's JSON schemas).
+  -->
   <ItemGroup>
     <PackageReference Include="Umbraco.Cms" Version="$(SiteUmbracoVersion)" />
     <PackageReference Include="uSync" Version="$(SiteUSyncVersion)" />
   </ItemGroup>
 
+  <!-- App-local ICU, as in the Umbraco project template. -->
   <ItemGroup Condition="$([MSBuild]::IsOSPlatform('windows')) or $([MSBuild]::IsOSPlatform('linux'))">
     <PackageReference Include="Microsoft.ICU.ICU4C.Runtime" Version="$(UmbracoAppLocalIcuVersion)" />
     <RuntimeHostConfigurationOption Include="System.Globalization.AppLocalIcu" Value="$(UmbracoAppLocalIcuVersion)" />
   </ItemGroup>
 
+  <!-- Dev loop (default): reference the package project directly. -->
   <ItemGroup Condition="'$(UseLocalPackage)' != 'true'">
-    <ProjectReference Include="$(BlockPreviewRepoRoot)src\Kraftvaerk.Umbraco.Headless.BlockPreview\Kraftvaerk.Umbraco.Headless.BlockPreview.csproj" />
-  </ItemGroup>
-  <ItemGroup Condition="'$(UseLocalPackage)' == 'true'">
-    <PackageReference Include="Kraftvaerk.Umbraco.Headless.BlockPreview" Version="$(BlockPreviewPackageVersion)" />
+    <ProjectReference Include="$(KraftvaerkRepoRoot)$(KraftvaerkPackageProject)" />
   </ItemGroup>
 
-  <!-- ModelsBuilder models for the sample document types (ModelsMode is Nothing; the MVC-mode views use them). -->
-  <ItemGroup>
-    <Compile Include="$(MSBuildThisFileDirectory)shared\models\*.cs" LinkBase="umbraco\models" />
+  <!-- Package mode: the packed nupkg, exactly this version ($(Version) comes from repo.props). -->
+  <ItemGroup Condition="'$(UseLocalPackage)' == 'true'">
+    <PackageReference Include="$(KraftvaerkPackageId)" Version="[$(Version)]" />
   </ItemGroup>
 </Project>

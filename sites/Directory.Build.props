@@ -1,26 +1,37 @@
 <Project>
+  <!--
+    Dev sites (sites/v17, v18, v19). Shared, identical in every Kraftvaerk Umbraco package repo: edit it in
+    kraftvaerk-umbraco/shared/files and run sync-shared.ps1. Each site project sets TargetFramework, RootNamespace,
+    SiteUmbracoVersion and SiteUSyncVersion (from the versions in the root Directory.Build.props).
+
+    The site references the package two ways:
+      default                     ProjectReference to src/ (dev loop)
+      -p:UseLocalPackage=true     PackageReference to the packed nupkg in artifacts/nupkg (what e2e/verify use)
+    Package mode restores and builds into bin/package + obj/package, so the two modes never mix.
+  -->
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)..'))" />
 
-  <!--
-    Dev sites reference the package two ways:
-      default                     ProjectReference to src/ (dev loop)
-      -p:UseLocalPackage=true     PackageReference to the nupkg packed into artifacts/nupkg (what verify/e2e use)
-    The package build gets its own bin/obj folders so switching modes never mixes restore graphs or outputs.
-  -->
   <PropertyGroup>
     <IsPackable>false</IsPackable>
-    <BlockPreviewRepoRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..'))</BlockPreviewRepoRoot>
-    <BlockPreviewLocalFeed>$(BlockPreviewRepoRoot)artifacts\nupkg</BlockPreviewLocalFeed>
-    <BlockPreviewPackageVersion Condition="'$(BlockPreviewPackageVersion)' == ''">$(VersionPrefix)-$(VersionSuffix)</BlockPreviewPackageVersion>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- Dev-only sites pinned to the reference versions; advisories are reviewed on the package, not here. -->
+    <NuGetAudit>false</NuGetAudit>
+    <!-- Umbraco ships precompressed backoffice assets. -->
+    <CompressionEnabled>false</CompressionEnabled>
+    <!-- Razor files are needed for the backoffice to work correctly. -->
+    <CopyRazorGenerateFilesToPublishDirectory>true</CopyRazorGenerateFilesToPublishDirectory>
+    <UmbracoAppLocalIcuVersion>72.1.0.3</UmbracoAppLocalIcuVersion>
+    <UseLocalPackage Condition="'$(UseLocalPackage)' == ''">false</UseLocalPackage>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(UseLocalPackage)' == 'true'">
-    <BaseIntermediateOutputPath>obj.package\</BaseIntermediateOutputPath>
-    <BaseOutputPath>bin.package\</BaseOutputPath>
-    <RestoreAdditionalProjectSources>$(BlockPreviewLocalFeed)</RestoreAdditionalProjectSources>
+    <BaseIntermediateOutputPath>obj\package\</BaseIntermediateOutputPath>
+    <BaseOutputPath>bin\package\</BaseOutputPath>
+    <RestoreAdditionalProjectSources>$(KraftvaerkRepoRoot)artifacts\nupkg</RestoreAdditionalProjectSources>
   </PropertyGroup>
 
   <PropertyGroup>
-    <DefaultItemExcludes>$(DefaultItemExcludes);bin\**;obj\**;bin.package\**;obj.package\**;umbraco\Data\**;umbraco\Logs\**</DefaultItemExcludes>
+    <!-- Never compile the other mode's generated files or the site's runtime data. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);bin\**;obj\**;umbraco\Data\**;umbraco\Logs\**</DefaultItemExcludes>
   </PropertyGroup>
 </Project>
