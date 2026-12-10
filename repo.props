@@ -5,7 +5,7 @@
   -->
   <PropertyGroup>
     <!-- Package version. Set VersionSuffix (e.g. rc.1) only for a prerelease. -->
-    <VersionPrefix>1.6.0</VersionPrefix>
+    <VersionPrefix>1.6.1</VersionPrefix>
     <VersionSuffix></VersionSuffix>
 
     <!-- GitHub repository name (kraftvaerk/<name>), used for the package and repository URLs. -->

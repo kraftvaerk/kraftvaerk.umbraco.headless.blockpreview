@@ -20,9 +20,9 @@ editing UI.
 
 | Umbraco                | .NET                | Package version | Tested with    |
 |------------------------|---------------------|-----------------|----------------|
-| 19                     | .NET 11 (`net11.0`) | 1.6.0 ✔         | 19.0.0         |
-| 18                     | .NET 10 (`net10.0`) | 1.6.0 ✔         | 18.3.3         |
-| 17 (LTS), 17.5.3+      | .NET 10 (`net10.0`) | 1.6.0 ✔         | 17.5.3, 17.8.3 |
+| 19                     | .NET 11 (`net11.0`) | 1.6.1 ✔         | 19.0.0         |
+| 18                     | .NET 10 (`net10.0`) | 1.6.1 ✔         | 18.3.3         |
+| 17 (LTS), 17.5.3+      | .NET 10 (`net10.0`) | 1.6.1 ✔         | 17.5.3, 17.8.3 |
 | 17.5.0 – 17.5.2        | .NET 10             | 1.5.x           |                |
 | 16 and older           | .NET 9 and older    | 1.3.x and older |                |
 
@@ -33,10 +33,8 @@ Delivery API advisory [GHSA-wr57-hqmp-fgvh](https://github.com/advisories/GHSA-w
 ## Installation
 
 ```bash
-dotnet add package Kraftvaerk.Umbraco.Headless.BlockPreview --prerelease
+dotnet add package Kraftvaerk.Umbraco.Headless.BlockPreview
 ```
-
-(Drop `--prerelease` once a stable 1.6.0 is out, or to stay on 1.5.x for Umbraco 17/18.)
 
 Nothing to register in `Program.cs` — everything is wired up by a composer. After the first build the package registers
 an appsettings schema, so you get IntelliSense for its config.

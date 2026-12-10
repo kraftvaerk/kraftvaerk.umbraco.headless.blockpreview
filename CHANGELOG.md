@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.6.1] - 2026-12-10
 
 ### Fixed
 
@@ -90,6 +90,7 @@ All notable changes to this project are documented here. The format is based on
 
 - Umbraco 17.5 support.
 
+[1.6.1]: https://www.nuget.org/packages/Kraftvaerk.Umbraco.Headless.BlockPreview/1.6.1
 [1.6.0]: https://www.nuget.org/packages/Kraftvaerk.Umbraco.Headless.BlockPreview/1.6.0
 [1.5.1]: https://www.nuget.org/packages/Kraftvaerk.Umbraco.Headless.BlockPreview/1.5.1
 [1.5.0]: https://www.nuget.org/packages/Kraftvaerk.Umbraco.Headless.BlockPreview/1.5.0
