@@ -3,7 +3,7 @@
     "id": "Kraftvaerk.Umbraco.Headless.BlockPreview.Extension",
     "name": "Kraftvaerk.Umbraco.Headless.BlockPreview.Extension",
     "allowPackageTelemetry": true,
-    "version": "1.6.0-rc.1",
+    "version": "1.6.0",
     "extensions": [
         {
           "name": "Kraftvaerk.Umbraco.Headless.BlockPreview.Extension EntryPoint",

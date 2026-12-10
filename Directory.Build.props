@@ -50,16 +50,16 @@
   <!--
     Umbraco versions, the single source for the package dependency ranges, the unit-test matrix (build.ps1 test) and
     the dev sites. Floor = the lowest Umbraco 17 the net10.0 asset allows (17.5.3: GHSA-wr57-hqmp-fgvh is fixed there).
-    When Umbraco 19 goes GA: Umbraco19Version/USync19Version to GA, UmbracoNet11Range to [19.0.0, 20.0.0), and clear
-    VersionSuffix in repo.props.
+    Umbraco 19 is GA (19.0.0, 2026-12-10). uSync 19 is still a release candidate; USync19Version only affects the dev
+    sites, so move it to GA when uSync ships 19.0.0.
   -->
   <PropertyGroup>
     <UmbracoFloorVersion>17.5.3</UmbracoFloorVersion>
     <Umbraco17Version>17.8.3</Umbraco17Version>
     <Umbraco18Version>18.3.3</Umbraco18Version>
-    <Umbraco19Version>19.0.0-rc4</Umbraco19Version>
+    <Umbraco19Version>19.0.0</Umbraco19Version>
     <UmbracoNet10Range>[$(UmbracoFloorVersion), 19.0.0)</UmbracoNet10Range>
-    <UmbracoNet11Range>[19.0.0-rc4, 20.0.0)</UmbracoNet11Range>
+    <UmbracoNet11Range>[19.0.0, 20.0.0)</UmbracoNet11Range>
 
     <USync17Version>17.6.4</USync17Version>
     <USync18Version>18.3.4</USync18Version>

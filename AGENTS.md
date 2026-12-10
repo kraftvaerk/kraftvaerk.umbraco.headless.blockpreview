@@ -28,7 +28,7 @@ Notes for agents and contributors. Kraftvaerk.Umbraco.Headless.BlockPreview rend
 | Command | What it does |
 |---------|--------------|
 | `./build.ps1 build` | `npm ci` + build the backoffice extension (if any), `dotnet build -c Release` of the package (net10.0 + net11.0) and the tests |
-| `./build.ps1 test` | unit tests: net10.0 @ Umbraco 17.5.3 (floor), 17.8.3, 18.3.3 and net11.0 @ 19.0.0-rc4 |
+| `./build.ps1 test` | unit tests: net10.0 @ Umbraco 17.5.3 (floor), 17.8.3, 18.3.3 and net11.0 @ 19.0.0 |
 | `./build.ps1 pack` | pack to `artifacts/nupkg` and validate the nupkg (lib/net10.0 + lib/net11.0, dependency ranges, static web assets, README, icon) |
 | `./build.ps1 run -Umbraco 17\|18\|19 [-Package]` | run one site (+ example frontend) in the foreground; project reference by default, `-Package` = packed nupkg |
 | `./build.ps1 e2e [-Umbraco 17,18,19] [-ProjectReference]` | per version: build + start the site (+ frontend), run Playwright, stop. Default: all three against the packed nupkg |
@@ -46,7 +46,7 @@ frontends go to `artifacts/logs/`. `verify` must stay green on all three Umbraco
 |------|---------|-----|-------|------|------------------|
 | `sites/v17` | 17.8.3 | net10.0 | https://localhost:44217 | http://localhost:54217 | http://localhost:3217 |
 | `sites/v18` | 18.3.3 | net10.0 | https://localhost:44218 | http://localhost:54218 | http://localhost:3218 |
-| `sites/v19` | 19.0.0-rc4 | net11.0 | https://localhost:44219 | http://localhost:54219 | http://localhost:3219 |
+| `sites/v19` | 19.0.0 | net11.0 | https://localhost:44219 | http://localhost:54219 | http://localhost:3219 |
 
 Login **admin@example.com / 1234567890** on every site. Port block 2 (`442vv` https, `542vv` http, `32vv` example frontend).
 Site data lives in `sites/vNN/umbraco/Data` (deleted by `./build.ps1 clean-sites`).
@@ -76,7 +76,7 @@ Repo-specific values live in `repo.props` (package id, version, project, assembl
 ## Compatibility conventions
 
 - One package, two assets: `net10.0` serves Umbraco 17 and 18 (`[17.5.3, 19.0.0)`), `net11.0` serves Umbraco 19
-  (`[19.0.0-rc4, 20.0.0)`). The ranges and every pinned Umbraco/uSync version live in `Directory.Build.props`.
+  (`[19.0.0, 20.0.0)`). The ranges and every pinned Umbraco/uSync version live in `Directory.Build.props`.
 - Prefer runtime-agnostic code. For 19-only differences use `#if NET11_0_OR_GREATER`. A 17-vs-18 difference cannot be
   split by TFM (both net10.0): use feature detection / reflection, or code that compiles against the floor and also
   runs on 18. Mark every such spot with a `// Umbraco-compat:` comment that says what differs and why.
@@ -84,8 +84,8 @@ Repo-specific values live in `repo.props` (package id, version, project, assembl
   (`MissingMethodException`); `tests/Shared/UmbracoCompatibilityTests.cs` resolves every type and member the package
   references against each Umbraco version under test, so keep it green instead of suppressing it.
 - Never change the PackageId. Keep the existing AssemblyName/RootNamespace (public API for consumers).
-- The version lives in `repo.props` (`VersionPrefix` + `VersionSuffix`). The suffix (`rc.N`) stays while the net11.0
-  asset depends on an Umbraco 19 release candidate.
+- The version lives in `repo.props` (`VersionPrefix` + `VersionSuffix`). Set `VersionSuffix` (e.g. `rc.1`) only for a
+  prerelease.
 
 ## Testing rules
 

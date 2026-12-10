@@ -4,17 +4,16 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows
 [Semantic Versioning](https://semver.org/).
 
-## [1.6.0-rc.1] - 2026-12-08
+## [1.6.0] - 2026-12-10
 
 ### Added
 
-- **Umbraco 19 support** (19.0.0-rc4 and later 19.x). The package now multi-targets `net10.0` (Umbraco 17 and 18)
-  and `net11.0` (Umbraco 19). The prerelease suffix only reflects that the Umbraco 19 asset depends on an Umbraco
-  release candidate; it is lifted once Umbraco 19 is GA.
+- **Umbraco 19 support** (19.0.0 and later 19.x). The package now multi-targets `net10.0` (Umbraco 17 and 18)
+  and `net11.0` (Umbraco 19).
 - The same backoffice extension bundle runs on Umbraco 17, 18 and 19 (verified end-to-end in a browser on all three).
 - Playwright end-to-end tests (`tests/e2e`) that log in to the backoffice, open a document with Block List and
   Block Grid blocks and assert that the preview HTML rendered by the example frontend shows up in the block editor.
-- Unit test matrix: the xUnit project runs against Umbraco 17.8.3, 18.3.3 and 19.0.0-rc4, with new tests for the
+- Unit test matrix: the xUnit project runs against Umbraco 17.8.3, 18.3.3 and 19.0.0, with new tests for the
   preview endpoint (culture applied before blocks are built, payload sent to the frontend, selector/template,
   caching and error mapping).
 - `build.ps1` with `build`, `test`, `pack`, `run`, `e2e`, `verify` and `clean-sites`, and a GitHub Actions workflow
@@ -83,7 +82,7 @@ All notable changes to this project are documented here. The format is based on
 
 - Umbraco 17.5 support.
 
-[1.6.0-rc.1]: https://www.nuget.org/packages/Kraftvaerk.Umbraco.Headless.BlockPreview/1.6.0-rc.1
+[1.6.0]: https://www.nuget.org/packages/Kraftvaerk.Umbraco.Headless.BlockPreview/1.6.0
 [1.5.1]: https://www.nuget.org/packages/Kraftvaerk.Umbraco.Headless.BlockPreview/1.5.1
 [1.5.0]: https://www.nuget.org/packages/Kraftvaerk.Umbraco.Headless.BlockPreview/1.5.0
 [1.4.1]: https://www.nuget.org/packages/Kraftvaerk.Umbraco.Headless.BlockPreview/1.4.1
