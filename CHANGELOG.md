@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- Block labels on the default card (after *Toggle Preview*, and when a preview fails) are rendered with
+  `<umb-ufm-render>`, like Umbraco's own block views. Markdown, `${ }` expressions, `$settings` and `$index` now work,
+  and the label no longer shows raw UFM on first load (#10, by Rich Green).
+
 ## [1.6.0] - 2026-12-10
 
 ### Added

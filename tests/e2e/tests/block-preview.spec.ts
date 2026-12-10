@@ -49,6 +49,17 @@ test.describe('headless block preview', () => {
     await expect(preview.locator('uui-ref-node')).toBeVisible();
     await expect(preview.locator('.__block-preview')).toHaveCount(0);
 
+    // The card's label is rendered with UFM like Umbraco's own block cards: the seeded label
+    // "**Label** ${ textbox } #${ $index }" shows bold markdown, the property value and $index, never the raw syntax.
+    // Each ${ } becomes a <umb-ufm-js-expression> that keeps the expression as its light-DOM text and renders the result
+    // in its shadow root, so the results are read from there.
+    const label = preview.locator('uui-ref-node umb-ufm-render');
+    await expect(label.locator('strong')).toHaveText('Label');
+    await expect(label).not.toContainText('${');
+    await expect
+      .poll(() => label.locator('umb-ufm-js-expression').evaluateAll((els) => els.map((el) => el.shadowRoot?.textContent?.trim())))
+      .toEqual(['æøå', '0']);
+
     await page.locator('umb-property-editor-ui-block-list').getByRole('button', { name: 'Toggle Preview' }).first().click();
     await expect(preview.locator('.__block-preview')).toContainText(`Content Type: ${TEST_BLOCK_ALIAS}`);
   });
