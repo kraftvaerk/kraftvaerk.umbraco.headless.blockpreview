@@ -23,24 +23,12 @@ export class HeadlessWorkspaceViewElement extends UmbLitElement {
 
   static styles = [
     css`
-      uui-toggle,
-      uui-textarea {
-        margin-top: var(--uui-size-space-3);
-      }
-
-      .sub-toggle {
-        margin-left: var(--uui-size-space-3);
-        display: block;
-      }
-
-      .advanced {
-        margin-top: var(--uui-size-space-5);
-      }
-
-      .advanced p {
-        font-size: 0.875rem;
-        color: var(--uui-color-text-secondary);
-        margin: 0;
+      :host {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(600px, 1fr));
+        gap: var(--uui-size-layout-1);
+        margin: var(--uui-size-layout-1);
+        padding-bottom: var(--uui-size-layout-1);
       }
     `,
   ];
@@ -120,50 +108,55 @@ export class HeadlessWorkspaceViewElement extends UmbLitElement {
   render() {
     return html`
       <uui-box headline="Workspace View">
-        <uui-label>Enabled</uui-label>
-
-        <uui-toggle
-          label="Headless Block Preview"
-          .checked=${this.model.enabled}
-          @change=${this.handleMainToggle}>
-        </uui-toggle>
-
-        <div class="sub-toggle">
-          <uui-label>Enabled for Block List</uui-label>
+        <umb-property-layout label="Enabled" description="Show a live preview of this block in the backoffice. Turning this on or off also sets the three options below.">
           <uui-toggle
+            slot="editor"
+            label="Headless Block Preview"
+            .checked=${this.model.enabled}
+            @change=${this.handleMainToggle}>
+          </uui-toggle>
+        </umb-property-layout>
+
+        <umb-property-layout label="Enabled for Block List" description="Preview this block when it is used in a Block List.">
+          <uui-toggle
+            slot="editor"
             label="Enable for List"
             .checked=${this.model.enabledList}
             ?disabled=${!this.model.enabled}
             @change=${this.handleSubToggle('enabledList')}>
           </uui-toggle>
+        </umb-property-layout>
 
-          <uui-label>Enabled for Block Grid</uui-label>
+        <umb-property-layout label="Enabled for Block Grid" description="Preview this block when it is used in a Block Grid.">
           <uui-toggle
+            slot="editor"
             label="Enable for Grid"
             .checked=${this.model.enabledGrid}
             ?disabled=${!this.model.enabled}
             @change=${this.handleSubToggle('enabledGrid')}>
           </uui-toggle>
+        </umb-property-layout>
 
-          <uui-label>Enabled for Rich Text Editor</uui-label>
+        <umb-property-layout label="Enabled for Rich Text Editor" description="Preview this block when it is used inside a Rich Text Editor.">
           <uui-toggle
+            slot="editor"
             label="Enable for RTE"
             .checked=${this.model.enabledRTE}
             ?disabled=${!this.model.enabled}
             @change=${this.handleSubToggle('enabledRTE')}>
           </uui-toggle>
-        </div>
+        </umb-property-layout>
+      </uui-box>
 
-        <div class="advanced">
-          <uui-label>Advanced Settings</uui-label>
-          <hr />
-          <uui-label>Enable Nested Preview</uui-label>
+      <uui-box headline="Advanced Settings">
+        <umb-property-layout label="Enable Nested Preview" description="Also preview this block when it is placed inside another block's preview. Applies on top of the editor options above.">
           <uui-toggle
+            slot="editor"
             label="Enable Nested Blocks"
             .checked=${this.model.enabledNested}
             @change=${this.handleNestedToggle}>
           </uui-toggle>
-        </div>
+        </umb-property-layout>
       </uui-box>
     `;
   }
