@@ -17,7 +17,7 @@
     Test projects: the Umbraco version under test is $(UmbracoTestVersion). Defaults: Umbraco17Version on net10.0,
     Umbraco19Version on net11.0. Override with -p:UmbracoCmsVersion=...; the value only applies to the target framework
     it runs on (17.x/18.x -> net10.0, 19.x -> net11.0), so a multi-target restore stays valid:
-      dotnet test -f net10.0 -p:UmbracoCmsVersion=18.3.3
+      dotnet test -f net10.0 -p:UmbracoCmsVersion=18.4.0
     Reference it from the test project: <PackageReference Include="Umbraco.Cms" Version="$(UmbracoTestVersion)" />
   -->
   <PropertyGroup Condition="'$(IsTestProject)' == 'true'">

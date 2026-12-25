@@ -21,8 +21,8 @@ editing UI.
 | Umbraco                | .NET                | Package version | Tested with    |
 |------------------------|---------------------|-----------------|----------------|
 | 19                     | .NET 11 (`net11.0`) | 1.6.1 ✔         | 19.0.0         |
-| 18                     | .NET 10 (`net10.0`) | 1.6.1 ✔         | 18.3.3         |
-| 17 (LTS), 17.5.3+      | .NET 10 (`net10.0`) | 1.6.1 ✔         | 17.5.3, 17.8.3 |
+| 18                     | .NET 10 (`net10.0`) | 1.6.1 ✔         | 18.4.0         |
+| 17 (LTS), 17.5.3+      | .NET 10 (`net10.0`) | 1.6.1 ✔         | 17.5.3, 17.9.0 |
 | 17.5.0 – 17.5.2        | .NET 10             | 1.5.x           |                |
 | 16 and older           | .NET 9 and older    | 1.3.x and older |                |
 
@@ -274,7 +274,7 @@ Requirements: the .NET 11 SDK (see `global.json`; it also builds the `net10.0` t
 | Command | What it does |
 |---------|--------------|
 | `./build.ps1 build` | `npm ci` + build the backoffice extension (if any), `dotnet build -c Release` (net10.0 + net11.0) |
-| `./build.ps1 test` | unit tests: net10.0 @ Umbraco 17.5.3 (floor), 17.8.3, 18.3.3 and net11.0 @ 19.0.0 |
+| `./build.ps1 test` | unit tests: net10.0 @ Umbraco 17.5.3 (floor), 17.9.0, 18.4.0 and net11.0 @ 19.0.0 |
 | `./build.ps1 pack` | pack to `artifacts/nupkg` and validate the nupkg (both TFMs, dependency ranges, assets, README, icon) |
 | `./build.ps1 run -Umbraco 17\|18\|19 [-Package]` | run a dev site (+ example frontend); `-Package`: against the packed nupkg |
 | `./build.ps1 e2e [-Umbraco 17,18,19] [-ProjectReference]` | start each site, run Playwright, stop it; default: all three against the packed nupkg |
@@ -298,14 +298,14 @@ $env:UMBRACO_URL = 'https://localhost:<https port>'; npx playwright test   # + $
 
 | Site | Umbraco | .NET | Backoffice | HTTP | Example frontend |
 |------|---------|------|------------|------|------------------|
-| `sites/v17` | 17.8.3 | net10.0 | https://localhost:44217/umbraco | http://localhost:54217 | http://localhost:3217 |
-| `sites/v18` | 18.3.3 | net10.0 | https://localhost:44218/umbraco | http://localhost:54218 | http://localhost:3218 |
+| `sites/v17` | 17.9.0 | net10.0 | https://localhost:44217/umbraco | http://localhost:54217 | http://localhost:3217 |
+| `sites/v18` | 18.4.0 | net10.0 | https://localhost:44218/umbraco | http://localhost:54218 | http://localhost:3218 |
 | `sites/v19` | 19.0.0 | net11.0 | https://localhost:44219/umbraco | http://localhost:54219 | http://localhost:3219 |
 
 The sites share one uSync folder (`sites/uSync`). The "Test" blog post has a Block List and a Block Grid with
 preview-enabled `testBlock`s, rendered by the example frontend (`example-frontend/server.js`, port from `PORT`;
 `build.ps1 run`/`e2e` start it for you). Unit tests for one version:
-`dotnet test tests/Kraftvaerk.Umbraco.Headless.BlockPreview.Tests -f net10.0 -p:UmbracoCmsVersion=18.3.3`.
+`dotnet test tests/Kraftvaerk.Umbraco.Headless.BlockPreview.Tests -f net10.0 -p:UmbracoCmsVersion=18.4.0`.
 
 ### Repository layout
 

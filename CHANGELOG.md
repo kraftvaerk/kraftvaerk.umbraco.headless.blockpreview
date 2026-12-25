@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- The backoffice extension is built with Vite 7 (was 5), which clears the Vite and Rollup build-tool advisories.
+- `HtmlAgilityPack` is 1.13.2 on `net11.0` (was 1.13.1).
+- Tested against Umbraco 17.9.0 and 18.4.0 (was 17.8.3 and 18.3.3); the supported ranges are unchanged.
+
 ## [1.6.1] - 2026-12-10
 
 ### Fixed

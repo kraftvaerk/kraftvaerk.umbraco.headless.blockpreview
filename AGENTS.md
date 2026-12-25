@@ -28,7 +28,7 @@ Notes for agents and contributors. Kraftvaerk.Umbraco.Headless.BlockPreview rend
 | Command | What it does |
 |---------|--------------|
 | `./build.ps1 build` | `npm ci` + build the backoffice extension (if any), `dotnet build -c Release` of the package (net10.0 + net11.0) and the tests |
-| `./build.ps1 test` | unit tests: net10.0 @ Umbraco 17.5.3 (floor), 17.8.3, 18.3.3 and net11.0 @ 19.0.0 |
+| `./build.ps1 test` | unit tests: net10.0 @ Umbraco 17.5.3 (floor), 17.9.0, 18.4.0 and net11.0 @ 19.0.0 |
 | `./build.ps1 pack` | pack to `artifacts/nupkg` and validate the nupkg (lib/net10.0 + lib/net11.0, dependency ranges, static web assets, README, icon) |
 | `./build.ps1 run -Umbraco 17\|18\|19 [-Package]` | run one site (+ example frontend) in the foreground; project reference by default, `-Package` = packed nupkg |
 | `./build.ps1 e2e [-Umbraco 17,18,19] [-ProjectReference]` | per version: build + start the site (+ frontend), run Playwright, stop. Default: all three against the packed nupkg |
@@ -44,8 +44,8 @@ frontends go to `artifacts/logs/`. `verify` must stay green on all three Umbraco
 
 | Site | Umbraco | TFM | HTTPS | HTTP | Example frontend |
 |------|---------|-----|-------|------|------------------|
-| `sites/v17` | 17.8.3 | net10.0 | https://localhost:44217 | http://localhost:54217 | http://localhost:3217 |
-| `sites/v18` | 18.3.3 | net10.0 | https://localhost:44218 | http://localhost:54218 | http://localhost:3218 |
+| `sites/v17` | 17.9.0 | net10.0 | https://localhost:44217 | http://localhost:54217 | http://localhost:3217 |
+| `sites/v18` | 18.4.0 | net10.0 | https://localhost:44218 | http://localhost:54218 | http://localhost:3218 |
 | `sites/v19` | 19.0.0 | net11.0 | https://localhost:44219 | http://localhost:54219 | http://localhost:3219 |
 
 Login **admin@example.com / 1234567890** on every site. Port block 2 (`442vv` https, `542vv` http, `32vv` example frontend).
@@ -54,8 +54,8 @@ Site data lives in `sites/vNN/umbraco/Data` (deleted by `./build.ps1 clean-sites
 ## Package notes
 
 - Umbraco-compat spot: `Extension/src/api-client.ts` (all API calls go through `getOpenApiConfiguration()`, because 19
-  removed `getLatestToken()`/`getServerUrl()`). No C# compat code; HtmlAgilityPack is 1.12.4 on net10.0 and 1.13.1
-  (Umbraco 19's minimum) on net11.0.
+  removed `getLatestToken()`/`getServerUrl()`). No C# compat code; HtmlAgilityPack is 1.12.4 on net10.0 and 1.13.2
+  on net11.0 (Umbraco 19 requires at least 1.13.1).
 - Prefer `IMemoryCache` over static fields with locks for caching.
 - Failures in the preview path must reach the editor as a readable message (`BlockPreviewException` with a status
   code) and the log with the correlation id; never let the endpoint throw.
@@ -90,7 +90,7 @@ Repo-specific values live in `repo.props` (package id, version, project, assembl
 ## Testing rules
 
 - Unit tests (xUnit): one project, `net10.0;net11.0`, Umbraco version `$(UmbracoTestVersion)`
-  (`-p:UmbracoCmsVersion=18.3.3` picks another one for the matching TFM). Test the package's logic with fakes; no
+  (`-p:UmbracoCmsVersion=18.4.0` picks another one for the matching TFM). Test the package's logic with fakes; no
   database. Existing tests must keep passing; add tests for behaviour you change.
 - E2E (Playwright, Chromium) in `tests/e2e`: specs in `tests/e2e/tests/*.spec.ts`, repo helpers in
   `tests/e2e/tests/helpers.ts`, the shared login in `tests/e2e/support/umbraco.ts`. Tests run against a real site
