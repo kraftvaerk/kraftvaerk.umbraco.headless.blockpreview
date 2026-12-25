@@ -96,7 +96,8 @@ public class BlockHelper : IBlockHelper
             return null;
         }
 
-        return contentType.PropertyTypes.FirstOrDefault(p => p.Alias == propertyAlias)?.PropertyEditorAlias;
+        // CompositionPropertyTypes = own + composed properties; PropertyTypes leaves out the ones from compositions.
+        return contentType.CompositionPropertyTypes.FirstOrDefault(p => p.Alias == propertyAlias)?.PropertyEditorAlias;
     }
 
     private IContentType? GetContentType(Guid key)

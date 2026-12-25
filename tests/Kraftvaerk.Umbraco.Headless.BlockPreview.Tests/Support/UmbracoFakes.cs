@@ -15,6 +15,7 @@ namespace Kraftvaerk.Umbraco.Headless.BlockPreview.Tests.Support;
 public sealed class UmbracoFakes
 {
     private readonly Dictionary<Guid, (string alias, (string alias, string editor)[] props)> _types = new();
+    private readonly Dictionary<Guid, (string alias, string editor)[]> _composed = new();
 
     public Mock<IContentTypeService> ContentTypeService { get; } = new(MockBehavior.Strict);
     public Mock<IPublishedContentTypeFactory> PublishedContentTypeFactory { get; } = new(MockBehavior.Strict);
@@ -25,7 +26,7 @@ public sealed class UmbracoFakes
 
     public UmbracoFakes()
     {
-        ContentTypeService.Setup(x => x.Get(It.IsAny<Guid>())).Returns((Guid key) => _types.TryGetValue(key, out var t) ? ContentType(key, t.alias, t.props) : null);
+        ContentTypeService.Setup(x => x.Get(It.IsAny<Guid>())).Returns((Guid key) => _types.TryGetValue(key, out var t) ? ContentType(key, t.alias, t.props, _composed.GetValueOrDefault(key, [])) : null);
         PublishedContentTypeFactory.Setup(x => x.CreateContentType(It.IsAny<IContentTypeComposition>()))
             .Returns((IContentTypeComposition ct) => PublishedContentType(ct));
         ApiElementBuilder.Setup(x => x.Build(It.IsAny<IPublishedElement>()))
@@ -39,6 +40,13 @@ public sealed class UmbracoFakes
     public UmbracoFakes WithElementType(Guid key, string alias, params (string alias, string editor)[] properties)
     {
         _types[key] = (alias, properties);
+        return this;
+    }
+
+    /// <summary>Properties the element type gets from a composition: Umbraco leaves them out of <c>IContentType.PropertyTypes</c>.</summary>
+    public UmbracoFakes WithComposedProperties(Guid key, params (string alias, string editor)[] properties)
+    {
+        _composed[key] = properties;
         return this;
     }
 
@@ -82,23 +90,28 @@ public sealed class UmbracoFakes
     public BlockHelper CreateBlockHelper() =>
         new(ApiElementBuilder.Object, ContentTypeService.Object, PublishedContentTypeFactory.Object, NullLogger<BlockHelper>.Instance);
 
-    private static IContentType ContentType(Guid key, string alias, (string alias, string editor)[] props)
+    private static IContentType ContentType(
+        Guid key, string alias, (string alias, string editor)[] props, (string alias, string editor)[] composedProps)
     {
-        var propertyTypes = props.Select(p =>
+        var propertyTypes = PropertyTypes(props);
+
+        var ct = new Mock<IContentType>();
+        ct.SetupGet(x => x.Key).Returns(key);
+        ct.SetupGet(x => x.Alias).Returns(alias);
+        ct.SetupGet(x => x.PropertyTypes).Returns(propertyTypes);
+        ct.SetupGet(x => x.CompositionPropertyTypes).Returns(propertyTypes.Concat(PropertyTypes(composedProps)).ToList());
+        ct.SetupGet(x => x.IsElement).Returns(true);
+        return ct.Object;
+    }
+
+    private static List<IPropertyType> PropertyTypes((string alias, string editor)[] props) =>
+        props.Select(p =>
         {
             var pt = new Mock<IPropertyType>();
             pt.SetupGet(x => x.Alias).Returns(p.alias);
             pt.SetupGet(x => x.PropertyEditorAlias).Returns(p.editor);
             return pt.Object;
         }).ToList();
-
-        var ct = new Mock<IContentType>();
-        ct.SetupGet(x => x.Key).Returns(key);
-        ct.SetupGet(x => x.Alias).Returns(alias);
-        ct.SetupGet(x => x.PropertyTypes).Returns(propertyTypes);
-        ct.SetupGet(x => x.IsElement).Returns(true);
-        return ct.Object;
-    }
 
     private static IPublishedContentType PublishedContentType(IContentTypeComposition ct)
     {
@@ -107,7 +120,7 @@ public sealed class UmbracoFakes
         published.SetupGet(x => x.Alias).Returns(ct.Alias);
         published.SetupGet(x => x.IsElement).Returns(true);
         published.SetupGet(x => x.ItemType).Returns(PublishedItemType.Element);
-        var propertyTypes = ct.PropertyTypes.Select(p =>
+        var propertyTypes = ct.CompositionPropertyTypes.Select(p =>
         {
             var ppt = new Mock<IPublishedPropertyType>();
             ppt.SetupGet(x => x.Alias).Returns(p.Alias);

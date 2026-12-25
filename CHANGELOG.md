@@ -12,6 +12,11 @@ All notable changes to this project are documented here. The format is based on
 - `HtmlAgilityPack` is 1.13.2 on `net11.0` (was 1.13.1).
 - Tested against Umbraco 17.9.0 and 18.4.0 (was 17.8.3 and 18.3.3); the supported ranges are unchanged.
 
+### Fixed
+
+- Blocks whose element type gets a multi node tree picker or decimal property from a composition failed to preview
+  with `String "[{"type":"document"" is not a valid udi` (regression in 1.5.1, #9).
+
 ## [1.6.1] - 2026-12-10
 
 ### Fixed

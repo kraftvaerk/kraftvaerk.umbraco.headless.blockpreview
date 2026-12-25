@@ -74,6 +74,28 @@ public class BlockHelperTests
         Assert.Equal(second, UdiGuid(udis[1], "document"));
     }
 
+    [Fact] // #9: the picker comes from a composition, so it is not in IContentType.PropertyTypes
+    public void Properties_from_a_composition_are_converted_like_own_properties()
+    {
+        var type = Guid.NewGuid();
+        var picked = Guid.Parse("df0c2388-df3c-4126-bc32-640f87a66292");
+        var helper = new UmbracoFakes()
+            .WithElementType(type, "latestMediaReleases", ("title", "Umbraco.TextBox"))
+            .WithComposedProperties(type, ("cards", "Umbraco.MultiNodeTreePicker"), ("price", "Umbraco.Decimal"))
+            .CreateBlockHelper();
+        var payload = new JObject
+        {
+            ["title"] = "Media releases",
+            ["cards"] = new JArray(new JObject { ["type"] = "document", ["unique"] = picked.ToString() }),
+            ["price"] = 5,
+        };
+
+        var result = helper.BuildElement(payload.ToString(), type.ToString())!;
+
+        Assert.Equal(picked, UdiGuid((string)result.RawData["cards"]!, "document"));
+        Assert.Equal("5.0", result.RawData["price"]);
+    }
+
     [Fact]
     public void Stored_multi_node_tree_picker_csv_is_left_alone()
     {
