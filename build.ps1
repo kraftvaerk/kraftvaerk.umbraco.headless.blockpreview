@@ -258,14 +258,26 @@ function Stop-Tree([System.Diagnostics.Process] $Process, [string] $Name) {
     finally { $null = $script:Started.Remove($Process) }
 }
 
-function Clear-CachedPackage {
+function Get-LocalPackageFolder($Site) {
+    # Where package mode extracts the packed nupkg: its own packages folder, never the global NuGet cache.
+    $folder = "$(& dotnet msbuild $Site.Project -getProperty:RestorePackagesPath -p:UseLocalPackage=true)".Trim()
+    if ($LASTEXITCODE -ne 0 -or -not $folder) { throw "RestorePackagesPath is not set for $($Site.Project) (sites/Directory.Build.props)." }
+    return Join-Path $folder "$($PackageId.ToLowerInvariant())/$($PackageVersion.ToLowerInvariant())"
+}
+
+function Clear-LocalPackage([string] $Folder) {
     # The version does not change between packs, so drop the copy NuGet extracted from an earlier pack.
-    $line = (& dotnet nuget locals global-packages --list) | Select-Object -First 1
-    $folder = ("$line" -replace '^\s*global-packages:\s*', '').Trim()
-    if ($folder) {
-        $cached = Join-Path $folder "$($PackageId.ToLowerInvariant())/$($PackageVersion.ToLowerInvariant())"
-        if (Test-Path $cached) { Write-Host "    removing cached $cached" -ForegroundColor DarkGray; Remove-Item $cached -Recurse -Force }
-    }
+    if (Test-Path $Folder) { Write-Host "    removing $Folder" -ForegroundColor DarkGray; Remove-Item $Folder -Recurse -Force }
+}
+
+function Assert-LocalPackage([string] $Folder) {
+    # The same version may be published on nuget.org: make sure the site got the nupkg that was just packed.
+    $stream = [System.IO.File]::OpenRead((Get-NupkgPath))
+    $sha = [System.Security.Cryptography.SHA512]::Create()
+    try { $expected = [Convert]::ToBase64String($sha.ComputeHash($stream)) } finally { $stream.Dispose(); $sha.Dispose() }
+    $metadata = Get-Content (Join-Path $Folder '.nupkg.metadata') -Raw | ConvertFrom-Json
+    if ($metadata.contentHash -ne $expected) { throw "The site restored $PackageId $PackageVersion from $($metadata.source), not the packed $(Get-NupkgPath)." }
+    Write-Host "    restored the packed nupkg (sha512 matches)" -ForegroundColor DarkGray
 }
 
 function Build-Site($Site, [bool] $UsePackage) {
@@ -276,8 +288,10 @@ function Build-Site($Site, [bool] $UsePackage) {
             $checks = Invoke-Pack
             if (@($checks | Where-Object { -not $_.Ok }).Count -gt 0) { throw 'nupkg validation failed' }
         }
-        Clear-CachedPackage
+        $folder = Get-LocalPackageFolder $Site
+        Clear-LocalPackage $folder
         Invoke-Native dotnet @('restore', $Site.Project, '--force', '-p:UseLocalPackage=true')
+        Assert-LocalPackage $folder
         Invoke-Native dotnet @('build', $Site.Project, '-c', $Configuration, '--no-restore', '-nologo', '-p:UseLocalPackage=true')
     }
     else {

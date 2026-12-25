@@ -27,7 +27,12 @@
   <PropertyGroup Condition="'$(UseLocalPackage)' == 'true'">
     <BaseIntermediateOutputPath>obj\package\</BaseIntermediateOutputPath>
     <BaseOutputPath>bin\package\</BaseOutputPath>
-    <RestoreAdditionalProjectSources>$(KraftvaerkRepoRoot)artifacts\nupkg</RestoreAdditionalProjectSources>
+    <!--
+      The packed version may also be on nuget.org: the config maps Kraftvaerk.* to artifacts/nupkg only, and the separate
+      packages folder (shared by the Kraftvaerk repos, safe to delete) keeps local builds out of the global NuGet cache.
+    -->
+    <RestoreConfigFile>$(MSBuildThisFileDirectory)nuget.local-package.config</RestoreConfigFile>
+    <RestorePackagesPath>$([MSBuild]::NormalizeDirectory('$([System.Environment]::GetFolderPath(SpecialFolder.UserProfile))', '.nuget', 'kraftvaerk-local-packages'))</RestorePackagesPath>
   </PropertyGroup>
 
   <PropertyGroup>

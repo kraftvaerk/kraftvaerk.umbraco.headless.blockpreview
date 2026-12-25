@@ -67,7 +67,7 @@ Site data lives in `sites/vNN/umbraco/Data` (deleted by `./build.ps1 clean-sites
 These files are identical in all four Kraftvaerk Umbraco package repos and are owned by the umbrella repo
 (`kraftvaerk-umbraco/shared`, copied in by `sync-shared.ps1`; `sync-shared.ps1 -Check` reports drift). Change them
 there, not here: `build.ps1`, `global.json`, `nuget.config`, `.editorconfig`, `Directory.Build.props`,
-`Directory.Build.targets`, `sites/Directory.Build.props|targets`, `.github/workflows/ci.yml`, `tests/Shared/*`,
+`Directory.Build.targets`, `sites/Directory.Build.props|targets`, `sites/nuget.local-package.config`, `.github/workflows/ci.yml`, `tests/Shared/*`,
 `tests/e2e/{playwright.config.ts,package.json,package-lock.json,tsconfig.json,support/umbraco.ts,tests/auth.setup.ts}`
 and the marked `kraftvaerk-shared` sections of `.gitignore`, `AGENTS.md` and `README.md`.
 Repo-specific values live in `repo.props` (package id, version, project, assembly name) and `build.config.psd1`
